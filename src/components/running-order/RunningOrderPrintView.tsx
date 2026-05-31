@@ -6,6 +6,7 @@ import {
   formatRunningOrderSceneName,
 } from '@/lib/format-running-order-print';
 import { formatShowDateTime, formatShowPrintTitle } from '@/lib/show-date';
+import { PRINT_LAYOUT, printEm } from '@/lib/print-layout';
 import { useTranslation } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import type { Person, Scene } from '@/types/app';
@@ -30,14 +31,34 @@ function PrintShowHeader({
   const venue = showVenue.trim();
 
   return (
-    <header className="mb-[0.9em] text-center">
-      <h1 className="text-[1.35em] font-bold tracking-wide uppercase underline">
+    <header
+      className="text-center"
+      style={{ marginBottom: printEm(PRINT_LAYOUT.headerToLineupGapEm) }}
+    >
+      <h1
+        className="font-bold tracking-wide uppercase underline"
+        style={{ fontSize: printEm(PRINT_LAYOUT.showTitleSizeEm) }}
+      >
         {formatShowPrintTitle(showName)}
       </h1>
-      <p className="mt-[0.05em] text-[0.8em]">
+      <p
+        style={{
+          marginTop: printEm(PRINT_LAYOUT.titleToDateGapEm),
+          fontSize: printEm(PRINT_LAYOUT.dateSizeEm),
+        }}
+      >
         {formatShowDateTime(showDate, showTime)}
       </p>
-      {venue ? <p className="mt-[0.15em] text-[0.85em]">{venue}</p> : null}
+      {venue ? (
+        <p
+          style={{
+            marginTop: printEm(PRINT_LAYOUT.venueGapEm),
+            fontSize: printEm(PRINT_LAYOUT.venueSizeEm),
+          }}
+        >
+          {venue}
+        </p>
+      ) : null}
     </header>
   );
 }
@@ -68,7 +89,10 @@ function RunningOrderPrintContent({
           showVenue={showVenue}
           showTime={showTime}
         />
-        <p className="text-center text-[0.875em] text-neutral-600">
+        <p
+          className="text-center text-neutral-600"
+          style={{ fontSize: printEm(PRINT_LAYOUT.emptyMessageSizeEm) }}
+        >
           {t('print.noScenes')}
         </p>
       </>
@@ -85,14 +109,19 @@ function RunningOrderPrintContent({
       />
 
       <ol aria-label={t('print.lineupList')}>
-        {scenes.map((scene) => {
+        {scenes.map((scene, index) => {
           const castSuffix = formatRunningOrderCastSuffix(persons, scene);
           const sceneName = formatRunningOrderSceneName(scene.name);
 
           return (
             <li
               key={scene.id}
-              className="break-inside-avoid text-[1em] uppercase not-first:mt-[1.15em]"
+              className="break-inside-avoid uppercase"
+              style={{
+                fontSize: printEm(PRINT_LAYOUT.sceneLineSizeEm),
+                marginTop:
+                  index > 0 ? printEm(PRINT_LAYOUT.sceneGapEm) : undefined,
+              }}
             >
               <span className="font-bold">{sceneName}</span>
               {castSuffix ? (

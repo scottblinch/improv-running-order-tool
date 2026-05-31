@@ -1,9 +1,10 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Printer } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
+import { useExitPrintPreviewOnEscape } from '@/hooks/useExitPrintPreviewOnEscape';
 import { useTranslation } from '@/i18n';
 import { LINEUP_HEADING_ID } from '@/lib/a11y-ids';
 import { usePrintPreviewStore } from '@/store/usePrintPreviewStore';
@@ -13,22 +14,30 @@ export function PrintPreviewToggle() {
   const announceA11y = useA11yAnnounce();
   const enabled = usePrintPreviewStore((state) => state.enabled);
   const toggle = usePrintPreviewStore((state) => state.toggle);
+  const disable = usePrintPreviewStore((state) => state.disable);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const label = enabled ? t('print.exitView') : t('print.view');
 
+  const exitPreview = useCallback(() => {
+    disable();
+    announceA11y('a11y.printPreviewOff');
+    requestAnimationFrame(() => buttonRef.current?.focus());
+  }, [announceA11y, disable]);
+
+  useExitPrintPreviewOnEscape(exitPreview);
+
   const handleToggle = () => {
-    const entering = !enabled;
+    if (enabled) {
+      exitPreview();
+      return;
+    }
+
     toggle();
-    announceA11y(entering ? 'a11y.printPreviewOn' : 'a11y.printPreviewOff');
+    announceA11y('a11y.printPreviewOn');
 
     requestAnimationFrame(() => {
-      if (entering) {
-        document.getElementById(LINEUP_HEADING_ID)?.focus();
-        return;
-      }
-
-      buttonRef.current?.focus();
+      document.getElementById(LINEUP_HEADING_ID)?.focus();
     });
   };
 

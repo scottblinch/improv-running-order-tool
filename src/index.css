@@ -161,6 +161,7 @@
   }
 
   .print-preview-paper {
+    /* Dimensions match PRINT_PAGE_* in print-fit.ts */
     width: 8.5in;
     min-height: 11in;
     padding: 1.2cm;
