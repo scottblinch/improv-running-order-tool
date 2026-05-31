@@ -23,7 +23,7 @@ export function RunningOrderPanel() {
   const persons = useAppStore((state) => state.persons);
   const printPreview = usePrintPreviewStore((state) => state.enabled);
   const printRootRef = useConcealedUntilPrint<HTMLDivElement>();
-  const { fontSizePx, increaseFontSize, decreaseFontSize } =
+  const { fontSizePx, increaseFontSize, decreaseFontSize, setFontSize } =
     usePrintPreviewFontSize(printPreview, persons, scenes);
 
   return (
@@ -37,6 +37,7 @@ export function RunningOrderPanel() {
             fontSizePx={fontSizePx}
             onDecrease={decreaseFontSize}
             onIncrease={increaseFontSize}
+            onFontSizeChange={setFontSize}
           />
           <RunningOrderPrintView
             scenes={scenes}

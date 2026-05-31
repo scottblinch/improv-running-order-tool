@@ -39,5 +39,9 @@ export function usePrintPreviewFontSize(
       setOverride((current) =>
         clampPrintFontSizePx((current ?? estimate) - FONT_SIZE_ADJUST_STEP),
       ),
+    setFontSize: (px: number) => {
+      if (!Number.isFinite(px)) return;
+      setOverride(clampPrintFontSizePx(px));
+    },
   };
 }

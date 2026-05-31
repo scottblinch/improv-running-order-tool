@@ -88,6 +88,7 @@
     "warningSuffix": "{name} ({warning})",
     "decreaseFontSize": "Decrease font size",
     "increaseFontSize": "Increase font size",
+    "fontSizeLabel": "Font size",
     "fontSizeValue": "{size}px"
   },
   "header": {

@@ -105,6 +105,10 @@ export function clampPrintFontSizePx(px: number): number {
   return Math.max(MIN_FONT_PX, Math.round(px));
 }
 
+export function roundDownToFontStep(px: number): number {
+  return Math.floor(px / FONT_SIZE_ADJUST_STEP) * FONT_SIZE_ADJUST_STEP;
+}
+
 export function getPrintFontSizePx(
   persons: Person[],
   scenes: Scene[],
@@ -117,7 +121,7 @@ export function getPrintFontSizePx(
   return clampPrintFontSizePx(
     Math.min(
       MAX_ESTIMATE_FONT_PX,
-      Math.round(estimated * ESTIMATE_SAFETY_FACTOR),
+      roundDownToFontStep(Math.round(estimated * ESTIMATE_SAFETY_FACTOR)),
     ),
   );
 }
