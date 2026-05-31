@@ -101,7 +101,7 @@ function normalizeUpdatedAt(raw: unknown): string {
   return new Date().toISOString();
 }
 
-function normalizePersistedSlice(raw: unknown): PersistedState {
+export function normalizePersistedSlice(raw: unknown): PersistedState {
   if (!isRecord(raw)) {
     return sanitizePersistedState({
       persons: [],

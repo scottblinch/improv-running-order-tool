@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, Printer } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -80,6 +80,16 @@ export function PrintFontSizeControls({
         aria-label={t('print.increaseFontSize')}
       >
         <Plus aria-hidden />
+      </Button>
+      <div aria-hidden className="mx-2 h-6 w-px shrink-0 bg-neutral-400" />
+      <Button
+        type="button"
+        variant="outline"
+        className={controlButtonClassName}
+        onClick={() => window.print()}
+      >
+        <Printer aria-hidden className="size-4" />
+        {t('print.print')}
       </Button>
     </div>
   );

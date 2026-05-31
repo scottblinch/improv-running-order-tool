@@ -36,9 +36,49 @@ No barrel `index.ts` files. UI strings: `src/locales/en.json`. Code folder `runn
 
 ## Post-MVP
 
-- [ ] Export / import JSON
+- [ ] JSON show export / import (Phase 1 — see below)
 - [ ] Back-to-back cast warning
 - [ ] Additional locales
+
+### JSON export / import — Phase 1 (single show)
+
+**In scope:** export the **active show** to a `.json` file; import **one show** from a file into the workspace (add + switch active, same cap as share import).
+
+**Decided**
+
+- Confirm dialog before import (show name preview; note that performer names are in the file).
+- Regenerate show/person/scene IDs on import (no collision with existing shows).
+- Reuse `sanitizePersistedState` + hydrate normalizers; new `lib/show-json.ts` for versioned envelope.
+- Omit `shareKey` from export.
+
+**Wire format** (`kind: "show"`, `version: 1`)
+
+```json
+{
+  "format": "improv-running-order",
+  "version": 1,
+  "kind": "show",
+  "exportedAt": "ISO-8601",
+  "show": { "showName", "showDate", "showVenue", "showTime", "persons", "scenes" }
+}
+```
+
+**Implementation checklist**
+
+1. `lib/show-json.ts` — serialize, parse, size cap, download helper
+2. Store — `importShowJson` (mirror `importSharedShow`, no `shareKey` dedupe)
+3. UI — export + import actions, hidden file input, confirm + error dialogs, toasts
+4. Tests — parse round-trip, invalid file, full workspace, store import
+5. `spec.md` — move export/import from “post-MVP” to documented behavior
+
+**Open — UI placement (decided)**
+
+- **Share menu** (header): Share link… (mobile), Copy share link, Download JSON, Copy JSON — with existing privacy confirm for all four.
+- **Show switcher**: Import from file…, Paste JSON… (confirm dialog for both).
+
+**Deferred — full workspace backup (Phase 2)**
+
+When we add importing a file with **all** shows: should that **replace** everything in local storage, **add** the file’s shows to what’s already saved, or **ask the user each time**?
 
 ## References
 

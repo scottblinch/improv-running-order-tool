@@ -83,11 +83,13 @@ export interface WorkspacePersistedState {
 
 **Shows:** duplicate show (confirm, “(copy)”); duplicate scene (after original, no confirm); delete last → empty workspace.
 
-**Share:** compressed `?show=`; import on load; `shareKey` dedupe; privacy confirm (skippable); performer names in URL; generic OG previews.
+**Share:** header **Share** dropdown — Share link… (mobile), Copy share link, Export JSON; compressed `?show=`; import on load; `shareKey` dedupe; privacy confirm (skippable) for share/copy/export; performer names in URL; generic OG previews.
+
+**JSON (single show):** Share menu — Download JSON, Copy JSON. Show switcher — import from file or paste JSON (confirm → new saved show with remapped IDs). Max 32 shows enforced.
 
 **PWA:** NetworkFirst HTML; SW update on visibility; data stays local. Icons from `public/favicon.svg` (`pnpm generate:pwa-assets`, `generate:og-image`). `site-metadata.ts` for meta/manifest.
 
-**Confirmations** (`AlertDialog`): delete person/scene/show, duplicate show, mark absent, all play with players, first share. No confirm: clear absent, slot remove, rename, duplicate scene.
+**Confirmations** (`AlertDialog`): delete person/scene/show, duplicate show, mark absent, all play with players, first share, JSON import. No confirm: clear absent, slot remove, rename, duplicate scene.
 
 ## 6. Accessibility
 
@@ -107,6 +109,6 @@ Strings in `src/locales/en.json`. Layered `components/` (ui, layout, shared, fea
 | Multi-show         | Up to 32; empty default      |
 | Share              | URL param; no server storage |
 | Print              | Browser print; running order |
-| Export/import JSON | Post-MVP                     |
+| JSON export/import | Single show; Phase 1         |
 | Back-to-back cast  | Post-MVP                     |
 | i18n               | English only                 |

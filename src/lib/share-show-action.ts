@@ -55,6 +55,49 @@ function isMobilePhoneUserAgent(): boolean {
   return false;
 }
 
+export async function copyShareUrl(url: string): Promise<'copied' | 'failed'> {
+  try {
+    await navigator.clipboard.writeText(url);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}
+
+export async function copyShowJson(json: string): Promise<'copied' | 'failed'> {
+  return copyShareUrl(json);
+}
+
+export async function nativeShareShowUrl({
+  url,
+  title,
+  text,
+}: ShareShowUrlOptions): Promise<'shared' | 'cancelled' | 'failed'> {
+  const shareData = { url, title, text };
+
+  if (typeof navigator.share !== 'function') {
+    return 'failed';
+  }
+
+  if (
+    typeof navigator.canShare === 'function' &&
+    !navigator.canShare(shareData)
+  ) {
+    return 'failed';
+  }
+
+  try {
+    await navigator.share(shareData);
+    return 'shared';
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      return 'cancelled';
+    }
+
+    return 'failed';
+  }
+}
+
 export async function shareShowUrl({
   url,
   title,
@@ -66,20 +109,12 @@ export async function shareShowUrl({
     shouldUseNativeShare() &&
     (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
   ) {
-    try {
-      await navigator.share(shareData);
-      return 'shared';
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        return 'cancelled';
-      }
-    }
+    const outcome = await nativeShareShowUrl({ url, title, text });
+    if (outcome === 'shared') return 'shared';
+    if (outcome === 'cancelled') return 'cancelled';
   }
 
-  try {
-    await navigator.clipboard.writeText(url);
-    return 'copied';
-  } catch {
-    return 'failed';
-  }
+  return copyShareUrl(url).then((outcome) =>
+    outcome === 'copied' ? 'copied' : 'failed',
+  );
 }

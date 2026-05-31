@@ -41,6 +41,7 @@ import {
   createShowId,
   patchActiveShow,
   pickMostRecentlyUpdatedShow,
+  remapPersistedStateIds,
   type WorkspaceSlice,
 } from '@/lib/show-workspace';
 
@@ -127,6 +128,7 @@ export interface AppActions {
     payload: PersistedState,
     shareKey: string,
   ) => 'imported' | 'existing' | 'full';
+  importShowJson: (payload: PersistedState) => 'imported' | 'full';
 }
 
 export type AppStore = WorkspaceSlice & AppActions;
@@ -639,6 +641,38 @@ export const useAppStore = create<AppStore>()(
             id: createShowId(),
             ...sanitized,
             shareKey,
+            updatedAt: new Date().toISOString(),
+          };
+
+          outcome = 'imported';
+
+          return {
+            ...flushed,
+            activeShowId: newShow.id,
+            shows: [...flushed.shows, newShow],
+            ...sanitized,
+          };
+        });
+
+        return outcome;
+      },
+
+      importShowJson: (payload) => {
+        let outcome: 'imported' | 'full' = 'full';
+
+        set((state) => {
+          const flushed = patchActiveShow(state, {});
+
+          if (!canAddShow(flushed.shows.length)) {
+            return flushed;
+          }
+
+          const sanitized = sanitizePersistedState(
+            remapPersistedStateIds(payload),
+          );
+          const newShow = {
+            id: createShowId(),
+            ...sanitized,
             updatedAt: new Date().toISOString(),
           };
 

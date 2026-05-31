@@ -54,7 +54,7 @@ export function formatDuplicateShowName(showName: string): string {
   );
 }
 
-export function cloneShowRecord(source: ShowRecord): ShowRecord {
+export function remapPersistedStateIds(source: PersistedState): PersistedState {
   const personIdMap = new Map<PersonId, PersonId>();
 
   const persons = source.persons.map((person) => {
@@ -67,20 +67,31 @@ export function cloneShowRecord(source: ShowRecord): ShowRecord {
     ...scene,
     id: createShowId(),
     hostId: scene.hostId ? (personIdMap.get(scene.hostId) ?? null) : null,
-    playerIds: scene.playerIds.flatMap((personId) => {
-      const nextId = personIdMap.get(personId);
-      return nextId ? [nextId] : [];
-    }),
+    playerIds: scene.isAllPlay
+      ? []
+      : scene.playerIds.flatMap((personId) => {
+          const nextId = personIdMap.get(personId);
+          return nextId ? [nextId] : [];
+        }),
   }));
 
   return {
-    id: createShowId(),
-    persons,
-    scenes,
-    showName: formatDuplicateShowName(source.showName),
+    showName: source.showName,
     showDate: source.showDate,
     showVenue: source.showVenue,
     showTime: source.showTime,
+    persons,
+    scenes,
+  };
+}
+
+export function cloneShowRecord(source: ShowRecord): ShowRecord {
+  const remapped = remapPersistedStateIds(source);
+
+  return {
+    id: createShowId(),
+    ...remapped,
+    showName: formatDuplicateShowName(source.showName),
     updatedAt: new Date().toISOString(),
   };
 }

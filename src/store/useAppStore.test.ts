@@ -84,4 +84,35 @@ describe('useAppStore workspace actions', () => {
     expect(state.scenes[1]?.name).toContain('(copy)');
     expect(state.scenes[1]?.id).not.toBe(sceneId);
   });
+
+  it('importShowJson adds a show with remapped ids', () => {
+    resetStore([seedShow('Existing')]);
+    const sourceId = useAppStore.getState().activeShowId;
+
+    const outcome = useAppStore.getState().importShowJson({
+      showName: 'Imported Show',
+      showDate: '2026-06-01',
+      showVenue: '',
+      showTime: '',
+      persons: [
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          name: 'Jamie',
+          isAbsent: false,
+          isDeleted: false,
+        },
+      ],
+      scenes: [],
+    });
+
+    expect(outcome).toBe('imported');
+
+    const state = useAppStore.getState();
+    expect(state.shows).toHaveLength(2);
+    expect(state.activeShowId).not.toBe(sourceId);
+    expect(state.showName).toBe('Imported Show');
+    expect(state.persons[0]?.id).not.toBe(
+      '33333333-3333-4333-8333-333333333333',
+    );
+  });
 });

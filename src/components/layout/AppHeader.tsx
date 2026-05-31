@@ -2,7 +2,7 @@ import { Drama, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { PrintPreviewToggle } from '@/components/layout/PrintPreviewToggle';
-import { ShareShowButton } from '@/components/layout/ShareShowButton';
+import { ShareShowMenu } from '@/components/layout/ShareShowMenu';
 import { ShowDetailsDialog } from '@/components/layout/ShowDetailsDialog';
 import { ShowSwitcher } from '@/components/layout/ShowSwitcher';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
@@ -60,7 +60,7 @@ export function AppHeader() {
                 <Settings2 aria-hidden className="size-4" />
               </Button>
             </IconButtonTooltip>
-            <ShareShowButton />
+            <ShareShowMenu />
           </div>
         ) : null}
         {!printPreview && !hasShows ? (
