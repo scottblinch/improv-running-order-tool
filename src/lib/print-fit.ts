@@ -47,10 +47,10 @@ function estimateHeaderLines(
   const title = formatShowPrintTitle(showName);
   const titleLines =
     Math.max(1, Math.ceil(title.length / TITLE_CHARS_PER_LINE)) * 1.35;
-  let em = titleLines + 0.2 + 0.875 + 1.5;
+  let em = titleLines + 0.05 + 0.8 + 0.9;
 
   if (showVenue.trim()) {
-    em += 0.25 + 0.85;
+    em += 0.15 + 0.85;
   }
 
   if (scenes.length === 0) {
@@ -75,7 +75,7 @@ export function estimatePrintLineCount(
     lines += Math.max(1, Math.ceil(line.length / CHARS_PER_LINE));
 
     if (index > 0) {
-      lines += emToLines(1.5);
+      lines += emToLines(1.15);
     }
   }
 

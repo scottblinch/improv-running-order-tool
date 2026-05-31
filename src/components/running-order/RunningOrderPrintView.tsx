@@ -30,14 +30,14 @@ function PrintShowHeader({
   const venue = showVenue.trim();
 
   return (
-    <header className="mb-[1.5em] text-center">
+    <header className="mb-[0.9em] text-center">
       <h1 className="text-[1.35em] font-bold tracking-wide uppercase underline">
         {formatShowPrintTitle(showName)}
       </h1>
-      <p className="mt-[0.2em] text-[0.875em]">
+      <p className="mt-[0.05em] text-[0.8em]">
         {formatShowDateTime(showDate, showTime)}
       </p>
-      {venue ? <p className="mt-[0.25em] text-[0.85em]">{venue}</p> : null}
+      {venue ? <p className="mt-[0.15em] text-[0.85em]">{venue}</p> : null}
     </header>
   );
 }
@@ -92,7 +92,7 @@ function RunningOrderPrintContent({
           return (
             <li
               key={scene.id}
-              className="break-inside-avoid text-[1em] uppercase not-first:mt-[1.5em]"
+              className="break-inside-avoid text-[1em] uppercase not-first:mt-[1.15em]"
             >
               <span className="font-bold">{sceneName}</span>
               {castSuffix ? (
