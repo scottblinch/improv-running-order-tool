@@ -46,11 +46,11 @@ function estimateHeaderLines(
 ): number {
   const title = formatShowPrintTitle(showName);
   const titleLines =
-    Math.max(1, Math.ceil(title.length / TITLE_CHARS_PER_LINE)) * 1.125;
-  let em = titleLines + 0.5 + 1 + 2.5;
+    Math.max(1, Math.ceil(title.length / TITLE_CHARS_PER_LINE)) * 1.35;
+  let em = titleLines + 0.2 + 0.875 + 1.5;
 
   if (showVenue.trim()) {
-    em += 0.35 + 0.95;
+    em += 0.25 + 0.85;
   }
 
   if (scenes.length === 0) {

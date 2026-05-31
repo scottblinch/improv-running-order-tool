@@ -30,14 +30,14 @@ function PrintShowHeader({
   const venue = showVenue.trim();
 
   return (
-    <header className="mb-[2.5em] text-center">
-      <h1 className="text-[1.125em] font-bold tracking-wide uppercase underline">
+    <header className="mb-[1.5em] text-center">
+      <h1 className="text-[1.35em] font-bold tracking-wide uppercase underline">
         {formatShowPrintTitle(showName)}
       </h1>
-      <p className="mt-[0.5em] text-[1em]">
+      <p className="mt-[0.2em] text-[0.875em]">
         {formatShowDateTime(showDate, showTime)}
       </p>
-      {venue ? <p className="mt-[0.35em] text-[0.95em]">{venue}</p> : null}
+      {venue ? <p className="mt-[0.25em] text-[0.85em]">{venue}</p> : null}
     </header>
   );
 }
