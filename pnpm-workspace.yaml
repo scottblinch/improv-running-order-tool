@@ -8,3 +8,8 @@ allowBuilds:
   esbuild: true
   msw: false
   sharp: true
+
+# workbox-build 7.4.1 still depends on glob 11, which fails `pnpm audit`.
+# Remove once workbox-build ships with a patched glob.
+overrides:
+  'workbox-build>glob': ^14.0.6
