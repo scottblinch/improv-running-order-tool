@@ -6,6 +6,7 @@ import {
   THEME_STORAGE_KEY,
   type Theme,
 } from '@/components/theme/theme';
+import { getBrowserStorage } from '@/lib/browser-storage';
 
 type ThemeProviderProps = {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function ThemeProvider({
   storageKey = THEME_STORAGE_KEY,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem(storageKey) as Theme | null;
+    const stored = getBrowserStorage().getItem(storageKey) as Theme | null;
     return stored ?? defaultTheme;
   });
 
@@ -36,8 +37,13 @@ export function ThemeProvider({
   }, [theme]);
 
   const setTheme = (nextTheme: Theme) => {
-    localStorage.setItem(storageKey, nextTheme);
     setThemeState(nextTheme);
+
+    try {
+      getBrowserStorage().setItem(storageKey, nextTheme);
+    } catch {
+      // Storage is full; the theme still applies for this session.
+    }
   };
 
   return (

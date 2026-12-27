@@ -30,7 +30,7 @@ export function MarkAbsentDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent role="alertdialog">
         <AlertDialogHeader>
           <AlertDialogTitle>
             <TitleWithIcon icon={UserX}>

@@ -139,7 +139,7 @@ export function ImportShowPasteDialog({
 }: ImportShowPasteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-lg">
+      <AlertDialogContent dismissOnOutsideClick={false} className="sm:max-w-lg">
         {open ? (
           <ImportShowPasteDialogForm
             key="paste"

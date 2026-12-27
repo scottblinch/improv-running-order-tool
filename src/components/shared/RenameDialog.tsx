@@ -152,7 +152,7 @@ export function RenameDialog({
 }: RenameDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-sm">
+      <AlertDialogContent dismissOnOutsideClick={false} className="sm:max-w-sm">
         {open ? (
           <RenameDialogForm
             key={currentName}

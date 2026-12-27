@@ -70,9 +70,12 @@ function AlertDialogContent({
   className,
   children,
   showCloseButton = true,
+  dismissOnOutsideClick = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /** Set to false for forms, so a stray click can't discard unsaved input. */
+  dismissOnOutsideClick?: boolean;
 }) {
   return (
     <AlertDialogPortal>
@@ -85,12 +88,12 @@ function AlertDialogContent({
           className,
         )}
         onPointerDownOutside={(event) => {
-          if (isWithinPopoverTarget(event.target)) {
+          if (!dismissOnOutsideClick || isWithinPopoverTarget(event.target)) {
             event.preventDefault();
           }
         }}
         onInteractOutside={(event) => {
-          if (isWithinPopoverTarget(event.target)) {
+          if (!dismissOnOutsideClick || isWithinPopoverTarget(event.target)) {
             event.preventDefault();
           }
         }}

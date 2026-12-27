@@ -32,6 +32,7 @@ import {
   sanitizeShowTime,
   sanitizeShowVenue,
 } from '@/lib/input-security';
+import { getBrowserStorage } from '@/lib/browser-storage';
 import { cloneScene } from '@/lib/scene-workspace';
 import { isIsoDateString } from '@/lib/show-date';
 import {
@@ -693,7 +694,7 @@ export const useAppStore = create<AppStore>()(
       name: STORAGE_KEY,
       version: PERSIST_VERSION,
       migrate: migratePersistedState,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getBrowserStorage),
       partialize: (state) => ({
         activeShowId: state.activeShowId,
         shows: state.shows.map(

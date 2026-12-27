@@ -70,6 +70,7 @@ function ShowDetailsForm({
   const venueId = useId();
   const timeId = useId();
   const dateLabelId = useId();
+  const dateButtonId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const [showName, setShowName] = useState(details.showName);
   const [showVenue, setShowVenue] = useState(details.showVenue);
@@ -161,10 +162,11 @@ function ShowDetailsForm({
             >
               <PopoverTrigger asChild>
                 <Button
+                  id={dateButtonId}
                   type="button"
                   variant="outline"
                   className="w-full justify-start font-normal"
-                  aria-labelledby={dateLabelId}
+                  aria-labelledby={`${dateLabelId} ${dateButtonId}`}
                 >
                   <CalendarIcon aria-hidden className="size-4" />
                   {formatPrintDate(showDate)}
@@ -257,7 +259,10 @@ export function ShowDetailsDialog({
         open={open && !deleteOpen}
         onOpenChange={handleDetailsOpenChange}
       >
-        <AlertDialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md">
+        <AlertDialogContent
+          dismissOnOutsideClick={false}
+          className="gap-0 overflow-hidden p-0 sm:max-w-md"
+        >
           {open && !deleteOpen ? (
             <ShowDetailsForm
               key={formKey}

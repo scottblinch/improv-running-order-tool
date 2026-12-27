@@ -45,7 +45,7 @@ export function DeletePersonDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-md">
+      <AlertDialogContent role="alertdialog" className="sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>
             <TitleWithIcon icon={UserMinus}>

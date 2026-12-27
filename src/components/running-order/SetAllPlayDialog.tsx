@@ -32,7 +32,7 @@ export function SetAllPlayDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent role="alertdialog">
         <AlertDialogHeader>
           <AlertDialogTitle>
             <TitleWithIcon icon={Users}>
