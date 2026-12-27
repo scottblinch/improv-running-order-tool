@@ -2,6 +2,7 @@ import '@/i18n';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { INPUT_LIMITS } from '@/lib/input-security';
 import {
   createEmptyShow,
   createEmptyWorkspaceSlice,
@@ -114,5 +115,21 @@ describe('useAppStore workspace actions', () => {
     expect(state.persons[0]?.id).not.toBe(
       '33333333-3333-4333-8333-333333333333',
     );
+  });
+
+  it('importShowJson is refused when the workspace is full', () => {
+    resetStore(Array.from({ length: INPUT_LIMITS.maxShows }, () => seedShow()));
+    const before = useAppStore.getState();
+
+    const outcome = before.importShowJson(seedShow('One Too Many'));
+
+    expect(outcome).toBe('full');
+
+    const state = useAppStore.getState();
+    expect(state.shows.map((show) => show.id)).toEqual(
+      before.shows.map((show) => show.id),
+    );
+    expect(state.activeShowId).toBe(before.activeShowId);
+    expect(state.showName).toBe('Friday Show');
   });
 });

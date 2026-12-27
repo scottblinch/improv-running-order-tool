@@ -9,7 +9,7 @@ Client-side improv **show** builder — roster, lineup, cast assignments, print/
 - **Shows** — create, switch, duplicate, delete (up to 32); empty workspace on first visit / after last delete
 - **Roster & lineup** — absent/soft-delete; host, players, or all play; DnD on desktop, selects on mobile; collapsible panels on mobile
 - **Show details** — name, date, optional time/venue; print + share
-- **Share** — `?show=` URL import/export; generic link previews in chat apps
+- **Share** — `?show=` URL import/export; single-show JSON export/import (file or clipboard); generic link previews in chat apps
 - **Print** — running order with letter-size preview and adjustable font size
 - **PWA** — offline shell, update toast; theme light/dark/system
 - **Privacy** — local only, no cloud backup; share confirm + footer dialog
@@ -47,7 +47,7 @@ pnpm generate:pwa-assets && pnpm generate:og-image
 
 PRs: [`ci.yml`](.github/workflows/ci.yml) → `pnpm check:pages`. `main` push: [`deploy-pages.yml`](.github/workflows/deploy-pages.yml). Pages source: **GitHub Actions**.
 
-Metadata: [`site-metadata.ts`](site-metadata.ts). Bundle ~240 KB gzipped JS.
+Metadata: [`site-metadata.ts`](site-metadata.ts). Bundle ~270 KB gzipped JS.
 
 ## Docs
 

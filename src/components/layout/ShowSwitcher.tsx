@@ -1,4 +1,4 @@
-import { useRef, useState, useId, type ChangeEvent } from 'react';
+import { useId, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -13,8 +13,6 @@ import {
 
 import { DeleteShowDialog } from '@/components/layout/DeleteShowDialog';
 import { DuplicateShowDialog } from '@/components/layout/DuplicateShowDialog';
-import { ImportShowConfirmDialog } from '@/components/layout/ImportShowConfirmDialog';
-import { ImportShowPasteDialog } from '@/components/layout/ImportShowPasteDialog';
 import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,14 +31,10 @@ import {
   partitionShowsByShowDate,
 } from '@/lib/show-workspace';
 import { formatShowDisplayName } from '@/lib/show-date';
-import { parseShowJson } from '@/lib/show-json';
-import {
-  showJsonImportError,
-  showJsonImportSuccess,
-} from '@/lib/show-share-feedback';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
+import { useShowJsonImport } from '@/hooks/useShowJsonImport';
 import { useAppStore } from '@/store/useAppStore';
-import type { PersistedState, ShowId, ShowRecord } from '@/types/app';
+import type { ShowId, ShowRecord } from '@/types/app';
 
 type ShowMenuItemProps = {
   show: ShowRecord;
@@ -136,11 +130,7 @@ export function ShowSwitcher() {
   const duplicateShow = useAppStore((state) => state.duplicateShow);
   const switchShow = useAppStore((state) => state.switchShow);
   const deleteShow = useAppStore((state) => state.deleteShow);
-  const importShowJson = useAppStore((state) => state.importShowJson);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [importTarget, setImportTarget] = useState<PersistedState | null>(null);
-  const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
+  const { openFilePicker, openPasteDialog, importUi } = useShowJsonImport();
 
   const [deleteTarget, setDeleteTarget] = useState<{
     id: ShowId;
@@ -218,52 +208,6 @@ export function ShowSwitcher() {
     });
   };
 
-  const queueImportShow = (text: string) => {
-    const parsed = parseShowJson(text);
-
-    if (!parsed.ok) {
-      showJsonImportError(parsed.error, t);
-      return;
-    }
-
-    setImportTarget(parsed.show);
-  };
-
-  const handleImportFileChange = async (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-
-    if (!file) return;
-
-    queueImportShow(await file.text());
-  };
-
-  const confirmImportShow = () => {
-    if (!importTarget) return;
-
-    const outcome = importShowJson(importTarget);
-
-    if (outcome === 'full') {
-      showJsonImportError('full', t);
-      setImportTarget(null);
-      return;
-    }
-
-    const {
-      showName: nextName,
-      showDate: nextDate,
-      showVenue: nextVenue,
-      showTime: nextTime,
-    } = useAppStore.getState();
-    announceA11y('a11y.importedShow', {
-      label: formatShowMenuLabel(nextName, nextDate, nextVenue, nextTime),
-    });
-    showJsonImportSuccess(t);
-    setImportTarget(null);
-  };
-
   return (
     <>
       <DropdownMenu>
@@ -330,7 +274,7 @@ export function ShowSwitcher() {
             title={t('workspace.importShowItemTitle')}
             onSelect={(event) => {
               event.preventDefault();
-              fileInputRef.current?.click();
+              openFilePicker();
             }}
           >
             <FileUp aria-hidden className="size-4" />
@@ -340,7 +284,7 @@ export function ShowSwitcher() {
             title={t('workspace.pasteShowItemTitle')}
             onSelect={(event) => {
               event.preventDefault();
-              setPasteDialogOpen(true);
+              openPasteDialog();
             }}
           >
             <ClipboardPaste aria-hidden className="size-4" />
@@ -368,28 +312,7 @@ export function ShowSwitcher() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json,application/json"
-        hidden
-        onChange={(event) => void handleImportFileChange(event)}
-      />
-
-      <ImportShowPasteDialog
-        open={pasteDialogOpen}
-        onOpenChange={setPasteDialogOpen}
-        onParsed={setImportTarget}
-      />
-
-      <ImportShowConfirmDialog
-        open={importTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setImportTarget(null);
-        }}
-        show={importTarget}
-        onConfirm={confirmImportShow}
-      />
+      {importUi}
 
       <DuplicateShowDialog
         open={duplicateTarget !== null}

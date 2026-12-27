@@ -1,4 +1,4 @@
-import { Drama, Plus, Sparkles } from 'lucide-react';
+import { ClipboardPaste, Drama, FileUp, Plus, Sparkles } from 'lucide-react';
 
 import { AppFooter } from '@/components/layout/AppFooter';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
+import { useShowJsonImport } from '@/hooks/useShowJsonImport';
 import { useTranslation } from '@/i18n';
 import { LINEUP_HEADING_ID, NEW_SHOW_BUTTON_ID } from '@/lib/a11y-ids';
 import { formatShowMenuLabel } from '@/lib/show-workspace';
@@ -20,6 +21,7 @@ export function EmptyWorkspace() {
   const { t } = useTranslation();
   const announceA11y = useA11yAnnounce();
   const createShow = useAppStore((state) => state.createShow);
+  const { openFilePicker, openPasteDialog, importUi } = useShowJsonImport();
 
   const handleCreateShow = () => {
     createShow();
@@ -62,6 +64,24 @@ export function EmptyWorkspace() {
                 <Plus aria-hidden className="size-4" />
                 {t('workspace.newShow')}
               </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={openFilePicker}
+                >
+                  <FileUp aria-hidden className="size-4" />
+                  {t('share.importJson')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={openPasteDialog}
+                >
+                  <ClipboardPaste aria-hidden className="size-4" />
+                  {t('share.pasteJson')}
+                </Button>
+              </div>
             </EmptyContent>
           </Empty>
           <div className="flex flex-col items-center gap-3">
@@ -75,6 +95,7 @@ export function EmptyWorkspace() {
       <div className="mt-auto shrink-0 px-6 pb-4">
         <AppFooter />
       </div>
+      {importUi}
     </div>
   );
 }
