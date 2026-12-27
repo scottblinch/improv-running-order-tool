@@ -62,7 +62,11 @@ export function PrintFontSizeControls({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commitDraft}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') {
+            // Ignore the Enter that confirms IME text; Safari only reports it as keyCode 229.
+            const isImeConfirm =
+              event.nativeEvent.isComposing || event.keyCode === 229;
+
+            if (event.key === 'Enter' && !isImeConfirm) {
               event.currentTarget.blur();
             }
           }}

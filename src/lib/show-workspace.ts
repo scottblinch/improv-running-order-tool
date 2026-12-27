@@ -155,7 +155,7 @@ export function compareShowsByDateThenName(
 }
 
 export function selectSortedShows(shows: ShowRecord[]): ShowRecord[] {
-  return [...shows].sort(compareShowsByDateThenName);
+  return shows.toSorted(compareShowsByDateThenName);
 }
 
 export function isPastShowDate(showDate: string): boolean {
@@ -183,7 +183,7 @@ export function partitionShowsByShowDate(shows: ShowRecord[]): {
 
 export function pickMostRecentlyUpdatedShow(shows: ShowRecord[]): ShowRecord {
   return (
-    [...shows].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ??
+    shows.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ??
     createEmptyShow()
   );
 }

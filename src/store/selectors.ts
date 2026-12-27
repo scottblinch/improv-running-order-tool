@@ -6,7 +6,7 @@ function comparePersonNames(a: Person, b: Person): number {
 }
 
 function sortPersonsByName(persons: Person[]): Person[] {
-  return [...persons].sort(comparePersonNames);
+  return persons.toSorted(comparePersonNames);
 }
 
 export function selectActivePersons(persons: Person[]): Person[] {
@@ -28,7 +28,7 @@ export function selectScenePlayerIds(
   persons: Person[],
   playerIds: PersonId[],
 ): PersonId[] {
-  return [...playerIds].sort((aId, bId) => {
+  return playerIds.toSorted((aId, bId) => {
     const aName = getPersonById(persons, aId)?.name ?? '';
     const bName = getPersonById(persons, bId)?.name ?? '';
     return aName.localeCompare(bName, undefined, { sensitivity: 'base' });
