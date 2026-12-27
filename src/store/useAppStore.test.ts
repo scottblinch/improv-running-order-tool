@@ -16,7 +16,7 @@ function seedShow(showName = 'Friday Show') {
 }
 
 function resetStore(shows = [seedShow()]) {
-  const active = shows[0]!;
+  const active = shows[0];
   useAppStore.setState({
     activeShowId: active.id,
     shows,
@@ -74,7 +74,7 @@ describe('useAppStore workspace actions', () => {
   it('duplicateScene inserts a copy after the source scene', () => {
     resetStore();
     useAppStore.getState().addScene('Opening');
-    const sceneId = useAppStore.getState().scenes[0]!.id;
+    const sceneId = useAppStore.getState().scenes[0].id;
 
     useAppStore.getState().duplicateScene(sceneId);
 

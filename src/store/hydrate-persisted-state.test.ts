@@ -116,7 +116,7 @@ describe('hydrateWorkspaceState', () => {
     );
 
     const hydrated = hydrateWorkspaceState({
-      activeShowId: shows[0]!.id,
+      activeShowId: shows[0].id,
       shows,
     });
 

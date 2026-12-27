@@ -269,7 +269,7 @@ export const useAppStore = create<AppStore>()(
           if (index === -1) return state;
 
           const scenes = [...state.scenes];
-          scenes.splice(index + 1, 0, cloneScene(scenes[index]!));
+          scenes.splice(index + 1, 0, cloneScene(scenes[index]));
 
           return patchActiveShow(state, { scenes });
         });

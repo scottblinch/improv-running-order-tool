@@ -1,5 +1,5 @@
 import { ClipboardPaste } from 'lucide-react';
-import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
 
 import {
   AlertDialog,
@@ -58,7 +58,7 @@ function ImportShowPasteDialogForm({
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const value = new FormData(event.currentTarget).get('json');

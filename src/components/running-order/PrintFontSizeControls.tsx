@@ -64,6 +64,7 @@ export function PrintFontSizeControls({
           onKeyDown={(event) => {
             // Ignore the Enter that confirms IME text; Safari only reports it as keyCode 229.
             const isImeConfirm =
+              // oxlint-disable-next-line typescript/no-deprecated -- no non-deprecated equivalent in Safari
               event.nativeEvent.isComposing || event.keyCode === 229;
 
             if (event.key === 'Enter' && !isImeConfirm) {

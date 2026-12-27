@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import bootScript from '../../../public/theme-boot.js?raw';
 
 function runBootScript() {
+  // oxlint-disable-next-line typescript/no-implied-eval -- runs our own boot script as the browser would
   new Function(bootScript)();
 }
 

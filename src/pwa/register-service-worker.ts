@@ -30,7 +30,7 @@ export function registerServiceWorker() {
         },
       });
     },
-    onRegistered(registration) {
+    onRegisteredSW(_swUrl, registration) {
       if (registration) {
         listenForServiceWorkerUpdates(registration);
       }
