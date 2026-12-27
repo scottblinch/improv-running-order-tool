@@ -8,17 +8,18 @@ import {
   pointerWithin,
   useSensor,
   useSensors,
+  type Announcements,
   type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
 import { DragPreviewChip } from '@/components/dnd/DragPreviewChip';
+import { sceneAwareKeyboardCoordinates } from '@/components/dnd/keyboard-coordinates';
 import { DesktopDndProvider } from '@/components/dnd/desktop-dnd-context';
 import { useIsDesktopDnd } from '@/hooks/useIsDesktopDnd';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
@@ -95,7 +96,7 @@ export function AppDndProvider({ children }: AppDndProviderProps) {
       activationConstraint: { distance: 8 },
     }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: sceneAwareKeyboardCoordinates,
     }),
   );
 
@@ -203,6 +204,29 @@ export function AppDndProvider({ children }: AppDndProviderProps) {
     announceA11y('a11y.dragCancelled');
   };
 
+  // Start, end and cancel are announced by the handlers above. The library's
+  // defaults would repeat them and read out internal IDs.
+  const announcements: Announcements = {
+    onDragStart: () => undefined,
+    onDragOver: ({ active, over }) => {
+      const activeData = active.data.current as DndDragData | undefined;
+      const overData = over?.data.current as DndDropData | undefined;
+      if (activeData?.type !== 'scene' || overData?.type !== 'scene') return;
+
+      const position = scenes.findIndex(({ id }) => id === overData.sceneId);
+      const scene = scenes.find(({ id }) => id === activeData.sceneId);
+      if (position === -1 || !scene) return;
+
+      return t('a11y.scenePosition', {
+        name: scene.name,
+        position: position + 1,
+        total: scenes.length,
+      });
+    },
+    onDragEnd: () => undefined,
+    onDragCancel: () => undefined,
+  };
+
   if (!isDesktopDnd) {
     return <DesktopDndProvider value={false}>{children}</DesktopDndProvider>;
   }
@@ -213,6 +237,10 @@ export function AppDndProvider({ children }: AppDndProviderProps) {
     <DesktopDndProvider value={true}>
       <DndContext
         sensors={sensors}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: t('lineup.reorderHelp') },
+        }}
         collisionDetection={(args) =>
           resolveCollisionDetection(activeDragType)(args)
         }

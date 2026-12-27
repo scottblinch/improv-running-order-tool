@@ -143,6 +143,7 @@ export function RunningOrderPrintView({
   fontSizePx,
   preview = false,
 }: RunningOrderPrintViewProps) {
+  const { t } = useTranslation();
   const persons = useAppStore((state) => state.persons);
   const showName = useAppStore((state) => state.showName);
   const showDate = useAppStore((state) => state.showDate);
@@ -175,7 +176,14 @@ export function RunningOrderPrintView({
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+    <div
+      role="region"
+      aria-label={t('print.view')}
+      // Focusable so the preview can be scrolled from the keyboard.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 focus-visible:-outline-offset-2"
+    >
       <div className="print-preview-paper mx-auto bg-white shadow-md">
         {content}
       </div>

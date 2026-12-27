@@ -165,7 +165,7 @@ function ShowDetailsForm({
                   id={dateButtonId}
                   type="button"
                   variant="outline"
-                  className="w-full justify-start font-normal"
+                  className="w-full justify-start border-control font-normal dark:border-control"
                   aria-labelledby={`${dateLabelId} ${dateButtonId}`}
                 >
                   <CalendarIcon aria-hidden className="size-4" />

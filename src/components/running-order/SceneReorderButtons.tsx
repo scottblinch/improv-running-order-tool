@@ -23,6 +23,9 @@ export function SceneReorderButtons({
   const { t } = useTranslation();
   const moveScene = useAppStore((state) => state.moveScene);
   const announceA11y = useA11yAnnounce();
+  // Use aria-disabled below: disabling a focused button drops keyboard focus.
+  const isFirst = index === 0;
+  const isLast = index >= sceneCount - 1;
   const moveUpLabel = t('lineup.moveSceneUp', { name: sceneName });
   const moveDownLabel = t('lineup.moveSceneDown', { name: sceneName });
 
@@ -33,10 +36,12 @@ export function SceneReorderButtons({
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-7"
+          className="size-7 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           aria-label={moveUpLabel}
-          disabled={index === 0}
+          aria-disabled={isFirst}
           onClick={() => {
+            if (isFirst) return;
+
             moveScene(sceneId, 'up');
             announceA11y('a11y.movedSceneUp', { name: sceneName });
           }}
@@ -49,10 +54,12 @@ export function SceneReorderButtons({
           type="button"
           variant="outline"
           size="icon-sm"
-          className="size-7"
+          className="size-7 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           aria-label={moveDownLabel}
-          disabled={index >= sceneCount - 1}
+          aria-disabled={isLast}
           onClick={() => {
+            if (isLast) return;
+
             moveScene(sceneId, 'down');
             announceA11y('a11y.movedSceneDown', { name: sceneName });
           }}

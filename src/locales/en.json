@@ -29,6 +29,7 @@
     "draggingScene": "Dragging {name}",
     "assignedHost": "{name} assigned as host in {scene}",
     "addedPlayer": "{name} added as player in {scene}",
+    "scenePosition": "{name}, position {position} of {total}",
     "movedScene": "Moved {name}",
     "movedSceneUp": "Moved {name} up",
     "movedSceneDown": "Moved {name} down",
@@ -218,7 +219,7 @@
   },
   "lineup": {
     "heading": "Lineup",
-    "reorderHelp": "On desktop, drag scenes to reorder. On mobile, use the up and down buttons on each scene card.",
+    "reorderHelp": "On desktop, drag scenes to reorder, or press Space on a scene's reorder button, use the up and down arrow keys to move it, then press Space again to drop it or Escape to cancel. On mobile, use the up and down buttons on each scene card.",
     "listLabel": "Scenes in lineup",
     "emptyTitle": "No scenes yet",
     "emptyDescription": "Add a scene above to start building the lineup.",

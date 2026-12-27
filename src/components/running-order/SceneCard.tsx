@@ -201,6 +201,7 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
 
         <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-2">
           <div
+            role="group"
             aria-labelledby={`${scene.id}-host-label`}
             className="flex min-w-0 items-center gap-2"
           >
@@ -214,6 +215,7 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
           </div>
 
           <div
+            role="group"
             aria-labelledby={`${scene.id}-players-label`}
             className="flex min-w-0 flex-1 items-center gap-2"
           >

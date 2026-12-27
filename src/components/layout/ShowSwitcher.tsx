@@ -372,7 +372,7 @@ export function ShowSwitcher() {
         ref={fileInputRef}
         type="file"
         accept=".json,application/json"
-        className="sr-only"
+        hidden
         onChange={(event) => void handleImportFileChange(event)}
       />
 

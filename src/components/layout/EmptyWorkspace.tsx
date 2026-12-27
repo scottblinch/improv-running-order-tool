@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/empty';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
 import { useTranslation } from '@/i18n';
+import { LINEUP_HEADING_ID, NEW_SHOW_BUTTON_ID } from '@/lib/a11y-ids';
 import { formatShowMenuLabel } from '@/lib/show-workspace';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -31,24 +32,33 @@ export function EmptyWorkspace() {
     announceA11y('a11y.createdShow', {
       label: formatShowMenuLabel(nextName, nextDate, nextVenue, nextTime),
     });
+
+    // This screen, including the focused button, is replaced by the new show.
+    requestAnimationFrame(() => {
+      document.getElementById(LINEUP_HEADING_ID)?.focus();
+    });
   };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-10">
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-10">
         <div className="flex w-full max-w-md flex-col items-center gap-4">
           <Empty className="border-border bg-muted/30">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <Sparkles aria-hidden className="size-4" />
               </EmptyMedia>
-              <EmptyTitle>{t('workspace.emptyTitle')}</EmptyTitle>
+              <EmptyTitle as="h2">{t('workspace.emptyTitle')}</EmptyTitle>
               <EmptyDescription>
                 {t('workspace.emptyDescription')}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button type="button" onClick={handleCreateShow}>
+              <Button
+                id={NEW_SHOW_BUTTON_ID}
+                type="button"
+                onClick={handleCreateShow}
+              >
                 <Plus aria-hidden className="size-4" />
                 {t('workspace.newShow')}
               </Button>
@@ -61,7 +71,7 @@ export function EmptyWorkspace() {
             </p>
           </div>
         </div>
-      </div>
+      </main>
       <div className="mt-auto shrink-0 px-6 pb-4">
         <AppFooter />
       </div>

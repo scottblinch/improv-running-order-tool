@@ -23,7 +23,7 @@ export function AppShell() {
         printPreview && 'overflow-hidden',
       )}
     >
-      <SkipLink />
+      {hasShows ? <SkipLink /> : null}
       <A11yLiveRegion />
       <AppHeader />
 

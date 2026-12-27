@@ -17,7 +17,7 @@ const controlButtonClassName =
   'border-neutral-400 bg-white text-neutral-950 hover:bg-neutral-100 hover:text-neutral-950 dark:border-neutral-400 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-100 [&_svg]:text-neutral-950';
 
 const inputClassName =
-  'h-7 w-[4.5rem] border-neutral-400 bg-white text-center text-sm text-neutral-950 tabular-nums [appearance:textfield] dark:border-neutral-400 dark:bg-white dark:text-neutral-950 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+  'h-7 w-[4.5rem] border-neutral-500 bg-white text-center text-sm text-neutral-950 tabular-nums [appearance:textfield] dark:border-neutral-500 dark:bg-white dark:text-neutral-950 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 
 export function PrintFontSizeControls({
   fontSizePx,
