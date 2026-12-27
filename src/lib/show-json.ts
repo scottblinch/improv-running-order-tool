@@ -14,13 +14,10 @@ type ShowJsonEnvelope = {
 };
 
 export type ShowJsonParseError =
-  | 'invalid'
-  | 'too_large'
-  | 'unsupported_version';
+  'invalid' | 'too_large' | 'unsupported_version';
 
 export type ShowJsonParseResult =
-  | { ok: true; show: PersistedState }
-  | { ok: false; error: ShowJsonParseError };
+  { ok: true; show: PersistedState } | { ok: false; error: ShowJsonParseError };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

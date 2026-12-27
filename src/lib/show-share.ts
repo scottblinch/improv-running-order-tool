@@ -15,8 +15,7 @@ export const MAX_INFLATED_BYTES = 256 * 1024;
 /** Compact wire format — indices instead of UUIDs. */
 type CompactPerson = [string] | [string, number];
 type CompactScene =
-  | [string, number | null, number[]]
-  | [string, number | null, number[], number];
+  [string, number | null, number[]] | [string, number | null, number[], number];
 
 type CompactSharedShowPayload = {
   v: 2;
@@ -29,8 +28,7 @@ type CompactSharedShowPayload = {
 };
 
 export type ShareUrlResult =
-  | { url: string }
-  | { error: 'too_large' | 'encode_failed' };
+  { url: string } | { error: 'too_large' | 'encode_failed' };
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let binary = '';
@@ -72,8 +70,7 @@ function parseJsonBytes(bytes: Uint8Array): unknown {
 }
 
 type InflateResult =
-  | { ok: true; data: Uint8Array }
-  | { ok: false; reason: 'error' | 'too_large' };
+  { ok: true; data: Uint8Array } | { ok: false; reason: 'error' | 'too_large' };
 
 function safeInflate(bytes: Uint8Array): InflateResult {
   try {
