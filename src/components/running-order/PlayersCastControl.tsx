@@ -87,6 +87,7 @@ export function PlayersCastControl({ scene }: PlayersCastControlProps) {
           <CastSlot
             key={playerId}
             inline
+            sceneId={scene.id}
             castRole="player"
             personId={slot.personId}
             name={slot.name}

@@ -212,6 +212,7 @@ describe('accessibility smoke tests', () => {
     for (const castRole of ['host', 'player'] as const) {
       const slot = (
         <CastSlot
+          sceneId="scene-1"
           personId="person-1"
           name="Alex"
           castRole={castRole}

@@ -9,6 +9,7 @@ import {
   EMPTY_ACTIVE_SHOW_ID,
 } from '@/lib/show-workspace';
 import { useAppStore } from '@/store/useAppStore';
+import type { Scene } from '@/types/app';
 
 function seedShow(showName = 'Friday Show') {
   const show = createEmptyShow();
@@ -131,5 +132,116 @@ describe('useAppStore workspace actions', () => {
     );
     expect(state.activeShowId).toBe(before.activeShowId);
     expect(state.showName).toBe('Friday Show');
+  });
+});
+
+describe('moveCastMember', () => {
+  const person = (id: string, isDeleted = false) => ({
+    id,
+    name: id,
+    isAbsent: false,
+    isDeleted,
+  });
+  const alex = crypto.randomUUID();
+  const sam = crypto.randomUUID();
+  const one = crypto.randomUUID();
+  const two = crypto.randomUUID();
+
+  function seed({
+    first = {},
+    second = {},
+    samDeleted = false,
+  }: {
+    first?: Partial<Scene>;
+    second?: Partial<Scene>;
+    samDeleted?: boolean;
+  }) {
+    const base = { hostId: null, playerIds: [], isAllPlay: false };
+    resetStore([
+      {
+        ...seedShow(),
+        persons: [person(alex), person(sam, samDeleted)],
+        scenes: [
+          { ...base, id: one, name: 'One', ...first },
+          { ...base, id: two, name: 'Two', ...second },
+        ],
+      },
+    ]);
+  }
+
+  const move = (
+    fromRole: 'host' | 'player',
+    toScene: string,
+    toRole: 'host' | 'player',
+  ) =>
+    useAppStore
+      .getState()
+      .moveCastMember(
+        alex,
+        { sceneId: one, castRole: fromRole },
+        { sceneId: toScene, castRole: toRole },
+      );
+
+  it('moves a player to another scene', () => {
+    seed({ first: { playerIds: [alex, sam] }, second: { playerIds: [sam] } });
+
+    expect(move('player', two, 'player')).toBe(true);
+
+    const { scenes } = useAppStore.getState();
+    expect(scenes[0].playerIds).toEqual([sam]);
+    expect(scenes[1].playerIds).toEqual([sam, alex]);
+  });
+
+  it('changes role within a scene', () => {
+    seed({ first: { playerIds: [alex] } });
+
+    expect(move('player', one, 'host')).toBe(true);
+
+    expect(useAppStore.getState().scenes[0]).toMatchObject({
+      hostId: alex,
+      playerIds: [],
+    });
+  });
+
+  it('replaces the target host and purges them if soft-deleted', () => {
+    seed({
+      first: { hostId: alex },
+      second: { hostId: sam },
+      samDeleted: true,
+    });
+
+    expect(move('host', two, 'host')).toBe(true);
+
+    const { scenes, persons } = useAppStore.getState();
+    expect(scenes.map(({ hostId }) => hostId)).toEqual([null, alex]);
+    expect(persons.map(({ id }) => id)).toEqual([alex]);
+  });
+
+  it('switches an all-play target to named players', () => {
+    seed({ first: { playerIds: [alex] }, second: { isAllPlay: true } });
+
+    expect(move('player', two, 'player')).toBe(true);
+
+    expect(useAppStore.getState().scenes[1]).toMatchObject({
+      isAllPlay: false,
+      playerIds: [alex],
+    });
+  });
+
+  it.each([
+    ['already has the player', [alex]],
+    [
+      'is full',
+      Array.from({ length: INPUT_LIMITS.maxPlayersPerScene }, () =>
+        crypto.randomUUID(),
+      ),
+    ],
+  ])('changes nothing when the target %s', (_, playerIds) => {
+    seed({ first: { playerIds: [alex] }, second: { playerIds } });
+    const before = useAppStore.getState().scenes;
+
+    expect(move('player', two, 'player')).toBe(false);
+
+    expect(useAppStore.getState().scenes).toBe(before);
   });
 });

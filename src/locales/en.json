@@ -29,6 +29,8 @@
     "draggingScene": "Dragging {name}",
     "assignedHost": "{name} assigned as host in {scene}",
     "addedPlayer": "{name} added as player in {scene}",
+    "movedToHost": "{name} moved to host in {scene}",
+    "movedToPlayer": "{name} moved to player in {scene}",
     "scenePosition": "{name}, position {position} of {total}",
     "movedScene": "Moved {name}",
     "movedSceneUp": "Moved {name} up",
@@ -188,7 +190,7 @@
   },
   "roster": {
     "heading": "Roster",
-    "castingHelp": "On desktop, drag performers into scene slots or assign cast using the Assign host and Add player menus in each scene. On mobile, use the dropdown menus in each scene. Roster drag is a pointer shortcut only.",
+    "castingHelp": "On desktop, drag performers into scene slots or assign cast using the Assign host and Add player menus in each scene. Drag assigned performers to move them between scenes or roles. On mobile, use the dropdown menus in each scene. Dragging performers is a pointer shortcut only.",
     "listLabel": "Performers on roster",
     "emptyTitle": "No performers yet",
     "emptyDescription": "Add someone above to start building your roster.",

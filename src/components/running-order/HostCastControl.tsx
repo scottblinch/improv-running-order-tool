@@ -82,6 +82,7 @@ export function HostCastControl({ scene }: HostCastControlProps) {
         {hostSlot ? (
           <CastSlot
             inline
+            sceneId={scene.id}
             castRole="host"
             personId={hostSlot.personId}
             name={hostSlot.name}

@@ -1,8 +1,16 @@
+import type { CastSlotRole } from '@/lib/cast-role-styles';
 import type { PersonId, SceneId } from '@/types/app';
 
 export type RosterPersonDragData = {
   type: 'roster-person';
   personId: PersonId;
+};
+
+export type CastPersonDragData = {
+  type: 'cast-person';
+  personId: PersonId;
+  sceneId: SceneId;
+  castRole: CastSlotRole;
 };
 
 export type SceneDragData = {
@@ -20,12 +28,23 @@ export type PlayerZoneDropData = {
   sceneId: SceneId;
 };
 
-export type DndDragData = RosterPersonDragData | SceneDragData;
+export type DndDragData =
+  | RosterPersonDragData
+  | CastPersonDragData
+  | SceneDragData;
 
 export type DndDropData = HostZoneDropData | PlayerZoneDropData | SceneDragData;
 
 export function rosterPersonDragId(personId: PersonId): string {
   return `roster-person:${personId}`;
+}
+
+export function castPersonDragId(
+  sceneId: SceneId,
+  castRole: CastSlotRole,
+  personId: PersonId,
+): string {
+  return `cast-person:${sceneId}:${castRole}:${personId}`;
 }
 
 export function sceneDragId(sceneId: SceneId): string {

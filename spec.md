@@ -77,6 +77,8 @@ export interface WorkspacePersistedState {
 
 **Casting:** multi-scene OK; host+player same scene OK; no duplicate `playerIds`; players stored in add order, shown and printed A–Z; all play clears players (confirm if replacing names).
 
+**Moving cast (desktop):** drag a cast chip to another scene or role; it moves, not copies. Dropping on a host replaces them; dropping on all play switches to named players. No change if already a player there or the scene is full. Pointer only.
+
 **Absent:** toggle both ways; confirm when marking on; not draggable; warning slots in lineup.
 
 **Delete person:** `clearScenes` or soft `keepAssignments` (warning slots).

@@ -43,7 +43,11 @@ export function announceCastNamedPersonInScene(
   announceA11y: AnnounceA11y,
   personName: string,
   sceneName: string,
-  messageKey: 'a11y.assignedHost' | 'a11y.addedPlayer',
+  messageKey:
+    | 'a11y.assignedHost'
+    | 'a11y.addedPlayer'
+    | 'a11y.movedToHost'
+    | 'a11y.movedToPlayer',
 ) {
   announceA11y(messageKey, { name: personName, scene: sceneName });
 }

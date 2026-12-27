@@ -32,6 +32,7 @@ import {
   sanitizeShowTime,
   sanitizeShowVenue,
 } from '@/lib/input-security';
+import type { CastSlotRole } from '@/lib/cast-role-styles';
 import { getBrowserStorage } from '@/lib/browser-storage';
 import { cloneScene } from '@/lib/scene-workspace';
 import { isIsoDateString } from '@/lib/show-date';
@@ -99,6 +100,8 @@ function purgeUnassignedSoftDeletedPersons(
   );
 }
 
+export type CastPosition = { sceneId: SceneId; castRole: CastSlotRole };
+
 export interface AppActions {
   addPerson: (name: string) => void;
   renamePerson: (id: PersonId, name: string) => void;
@@ -119,6 +122,12 @@ export interface AppActions {
     newPersonId: PersonId,
   ) => void;
   removePlayer: (sceneId: SceneId, personId: PersonId) => void;
+  /** Returns false, leaving the lineup untouched, if the move isn't possible. */
+  moveCastMember: (
+    personId: PersonId,
+    from: CastPosition,
+    to: CastPosition,
+  ) => boolean;
   setAllPlay: (sceneId: SceneId, isAllPlay: boolean) => void;
   setShowDetails: (details: ShowDetails) => void;
   createShow: () => void;
@@ -462,6 +471,61 @@ export const useAppStore = create<AppStore>()(
             persons: purgeUnassignedSoftDeletedPersons(state.persons, scenes),
           });
         });
+      },
+
+      moveCastMember: (personId, from, to) => {
+        let moved = false;
+
+        set((state) => {
+          const source = state.scenes.find(({ id }) => id === from.sceneId);
+          const target = state.scenes.find(({ id }) => id === to.sceneId);
+          if (!source || !target || !personExists(state.persons, personId)) {
+            return state;
+          }
+
+          const isInSource =
+            from.castRole === 'host'
+              ? source.hostId === personId
+              : source.playerIds.includes(personId);
+          const isTargetUnavailable =
+            to.castRole === 'host'
+              ? target.hostId === personId
+              : !target.isAllPlay &&
+                (target.playerIds.includes(personId) ||
+                  target.playerIds.length >= INPUT_LIMITS.maxPlayersPerScene);
+          if (!isInSource || isTargetUnavailable) return state;
+
+          const withoutSource = updateScene(
+            state.scenes,
+            from.sceneId,
+            (scene) =>
+              from.castRole === 'host'
+                ? { ...scene, hostId: null }
+                : {
+                    ...scene,
+                    playerIds: scene.playerIds.filter((id) => id !== personId),
+                  },
+          );
+          const scenes = updateScene(withoutSource, to.sceneId, (scene) =>
+            to.castRole === 'host'
+              ? { ...scene, hostId: personId }
+              : {
+                  ...scene,
+                  isAllPlay: false,
+                  playerIds: scene.isAllPlay
+                    ? [personId]
+                    : [...scene.playerIds, personId],
+                },
+          );
+
+          moved = true;
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(state.persons, scenes),
+          });
+        });
+
+        return moved;
       },
 
       setAllPlay: (sceneId, isAllPlay) => {
