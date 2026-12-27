@@ -33,7 +33,7 @@ pnpm dev
 | `pnpm test`                | Vitest + axe smoke                              |
 | `pnpm build:pages`         | GitHub Pages build                              |
 | `pnpm preview:pages`       | build + preview Pages locally                   |
-| `pnpm fix`                 | ESLint fix + Prettier                           |
+| `pnpm fix`                 | Oxlint fix + Prettier                           |
 | `pnpm generate:pwa-assets` | PWA icons + multi-size `favicon.ico` from SVG   |
 | `pnpm generate:og-image`   | `public/og-image.png` from SVG                  |
 

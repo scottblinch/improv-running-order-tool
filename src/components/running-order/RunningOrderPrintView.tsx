@@ -180,7 +180,7 @@ export function RunningOrderPrintView({
       role="region"
       aria-label={t('print.view')}
       // Focusable so the preview can be scrolled from the keyboard.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 focus-visible:-outline-offset-2"
     >

@@ -19,7 +19,7 @@ export const INPUT_LIMITS = {
 } as const;
 
 const CONTROL_CHARS =
-  // eslint-disable-next-line no-control-regex -- strip unsafe control characters from user input
+  // oxlint-disable-next-line no-control-regex -- strip unsafe control characters from user input
   /[\u0000-\u001F\u007F-\u009F]/g;
 
 export function sanitizeText(value: string, maxLength: number): string {

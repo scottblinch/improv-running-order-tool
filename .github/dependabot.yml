@@ -32,11 +32,6 @@ updates:
           - '@vite-pwa/*'
           - workbox-window
         update-types: [major]
-      eslint-major:
-        patterns:
-          - eslint
-          - '@eslint/*'
-        update-types: [major]
 
       # Everything routine: one PR for shipped code, one for tooling.
       production:
@@ -53,9 +48,6 @@ updates:
       # that destructure props with default values. Lint, tests and build still
       # pass. Remove once the compiler plugin supports Babel 8.
       - dependency-name: '@babel/core'
-        update-types: ['version-update:semver-major']
-      # Remove once typescript-eslint supports TypeScript 7.
-      - dependency-name: typescript
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions

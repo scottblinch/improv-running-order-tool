@@ -12,7 +12,7 @@ Client-side React SPA for improv **shows**: roster, lineup (scene order + cast),
 
 ## 2. Stack
 
-React, Vite, TypeScript, Tailwind 4, shadcn/Radix, Zustand + persist, `@dnd-kit` (desktop), i18next/ICU, `fflate` (share URLs), `vite-plugin-pwa`, Vitest + axe, ESLint jsx-a11y, Husky.
+React, Vite, TypeScript, Tailwind 4, shadcn/Radix, Zustand + persist, `@dnd-kit` (desktop), i18next/ICU, `fflate` (share URLs), `vite-plugin-pwa`, Vitest + axe, Oxlint (jsx-a11y, React), Husky.
 
 ## 3. Data model
 
