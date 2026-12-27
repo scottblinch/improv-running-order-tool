@@ -49,6 +49,11 @@ updates:
       # Bump by hand when the Node version changes.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # Babel 8 makes babel-plugin-react-compiler 1.0.0 silently skip components
+      # that destructure props with default values. Lint, tests and build still
+      # pass. Remove once the compiler plugin supports Babel 8.
+      - dependency-name: '@babel/core'
+        update-types: ['version-update:semver-major']
       # Remove once typescript-eslint supports TypeScript 7.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']

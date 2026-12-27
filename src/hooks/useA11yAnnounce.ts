@@ -11,7 +11,7 @@ export function useA11yAnnounce() {
 
   return useCallback(
     (key: string, params?: A11yParams) => {
-      announce(t(key, params));
+      announce(t(key, params ?? {}));
     },
     [announce, t],
   );
