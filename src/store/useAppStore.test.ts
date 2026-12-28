@@ -36,6 +36,18 @@ describe('useAppStore workspace actions', () => {
     useAppStore.setState(createEmptyWorkspaceSlice());
   });
 
+  it('reopening a share link after a reload opens the saved show', async () => {
+    const show = seedShow('Shared Show');
+    const shareKey = '0123456789abcdef';
+    const { importSharedShow } = useAppStore.getState();
+    expect(importSharedShow(show, shareKey)).toBe('imported');
+
+    await useAppStore.persist.rehydrate();
+
+    expect(importSharedShow(show, shareKey)).toBe('existing');
+    expect(useAppStore.getState().shows).toHaveLength(1);
+  });
+
   it('createShow from an empty workspace adds the first show', () => {
     useAppStore.getState().createShow();
 

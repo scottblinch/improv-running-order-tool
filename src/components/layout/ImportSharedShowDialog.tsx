@@ -11,28 +11,32 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { TitleWithIcon } from '@/components/shared/TitleWithIcon';
-import { processShareImportFromLocation } from '@/lib/import-shared-show';
+import {
+  processShareImportFromLocation,
+  type ImportSharedShowError,
+} from '@/lib/import-shared-show';
 import { showShareImportSuccess } from '@/lib/show-share-feedback';
 import { useTranslation } from '@/i18n';
 
 export function ImportSharedShowDialog() {
   const { t } = useTranslation();
-  const [importResult] = useState(processShareImportFromLocation);
-  const [errorOpen, setErrorOpen] = useState(
-    () => importResult.kind === 'error',
-  );
+  const [error, setError] = useState<ImportSharedShowError | null>(null);
+  const [errorOpen, setErrorOpen] = useState(false);
 
   useEffect(() => {
-    if (importResult.kind !== 'success') return;
+    // Not cancelled on cleanup: the first run takes the param out of the URL, so
+    // a repeat run (e.g. Strict Mode) finds nothing and only the first reports.
+    void processShareImportFromLocation().then((result) => {
+      if (result.kind === 'success') {
+        showShareImportSuccess(result.outcome, t);
+      } else if (result.kind === 'error') {
+        setError(result.error);
+        setErrorOpen(true);
+      }
+    });
+  }, [t]);
 
-    showShareImportSuccess(importResult.outcome, t);
-  }, [importResult, t]);
-
-  if (importResult.kind !== 'error') {
-    return null;
-  }
-
-  const { error } = importResult;
+  if (!error) return null;
 
   return (
     <AlertDialog open={errorOpen} onOpenChange={setErrorOpen}>

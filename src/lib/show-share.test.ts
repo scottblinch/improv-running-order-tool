@@ -1,4 +1,3 @@
-import { deflateSync } from 'fflate';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -46,6 +45,19 @@ function base64UrlEncode(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
+async function deflate(
+  data: string | Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array> {
+  const stream = new Blob([data])
+    .stream()
+    .pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/** Made by the fflate encoder that links were first shared with. */
+const FFLATE_PARAM =
+  'q1YqU7Iy0lHKU7JScivKTEmsVPDLTM8oUdJRSgEKGRkYmeoamOkaGAIFykCKQjJSFTwyU1LzS0FqSnKBQoaWVsYGQE6BklV0tJJjTmqFUqxOtFJU_uHVSjqGsbE6SsVgGf-C1LzMvHQlHQOdaMNYIGkSG1sLAA';
+
 describe('decodeShowShareParam', () => {
   beforeEach(() => {
     vi.stubGlobal('window', {
@@ -53,8 +65,8 @@ describe('decodeShowShareParam', () => {
     });
   });
 
-  it('round-trips a valid shared show payload', () => {
-    const encoded = encodeShowShareParam(sampleShow);
+  it('round-trips a valid shared show payload', async () => {
+    const encoded = await encodeShowShareParam(sampleShow);
     expect(encoded).toEqual(
       expect.objectContaining({ url: expect.any(String) }),
     );
@@ -64,7 +76,7 @@ describe('decodeShowShareParam', () => {
     const param = new URL(encoded.url).searchParams.get('show');
     expect(param).toBeTruthy();
 
-    const decoded = decodeShowShareParam(param!);
+    const decoded = await decodeShowShareParam(param!);
 
     expect(decoded?.showName).toBe('Friday Night');
     expect(decoded?.showVenue).toBe('The Hideout');
@@ -75,31 +87,28 @@ describe('decodeShowShareParam', () => {
     expect(decoded?.scenes[0]?.isAllPlay).toBe(false);
   });
 
-  it('reads scenes from links made before player targets, and drops bad ones', () => {
+  it('reads scenes from links made before player targets, and drops bad ones', async () => {
     const param = base64UrlEncode(
-      deflateSync(
-        new TextEncoder().encode(
-          JSON.stringify({
-            v: 2,
-            n: 'Friday Night',
-            d: '2025-06-01',
-            p: [['Alex']],
-            s: [
-              ['Old', 0, []],
-              ['Old all play', 0, [], 1],
-              ['Too many', 0, [], 0, 999],
-              ['All play with target', 0, [], 1, 4],
-            ],
-          }),
-        ),
+      await deflate(
+        JSON.stringify({
+          v: 2,
+          n: 'Friday Night',
+          d: '2025-06-01',
+          p: [['Alex']],
+          s: [
+            ['Old', 0, []],
+            ['Old all play', 0, [], 1],
+            ['Too many', 0, [], 0, 999],
+            ['All play with target', 0, [], 1, 4],
+          ],
+        }),
       ),
     );
 
     expect(
-      decodeShowShareParam(param)?.scenes.map(({ isAllPlay, playerTarget }) => [
-        isAllPlay,
-        playerTarget,
-      ]),
+      (await decodeShowShareParam(param))?.scenes.map(
+        ({ isAllPlay, playerTarget }) => [isAllPlay, playerTarget],
+      ),
     ).toEqual([
       [false, null],
       [true, null],
@@ -108,25 +117,35 @@ describe('decodeShowShareParam', () => {
     ]);
   });
 
-  it('rejects invalid base64 payloads', () => {
-    expect(decodeShowShareParam('not-valid-base64!!!')).toBeNull();
+  it('still reads links made with fflate', async () => {
+    const decoded = await decodeShowShareParam(FFLATE_PARAM);
+
+    expect(decoded?.showName).toBe('Friday Night');
+    expect(decoded?.persons.map(({ name }) => name)).toEqual(['Alex', 'Zoë']);
+    expect(decoded?.persons[1]?.isAbsent).toBe(true);
+    expect(decoded?.scenes[0]?.hostId).toBe(decoded?.persons[0]?.id);
+    expect(decoded?.scenes[0]?.playerTarget).toBe(4);
   });
 
-  it('rejects params longer than the share URL limit', () => {
+  it('rejects invalid base64 payloads', async () => {
+    expect(await decodeShowShareParam('not-valid-base64!!!')).toBeNull();
+  });
+
+  it('rejects params longer than the share URL limit', async () => {
     expect(
-      decodeShowShareParam('a'.repeat(MAX_SHARE_PARAM_LENGTH + 1)),
+      await decodeShowShareParam('a'.repeat(MAX_SHARE_PARAM_LENGTH + 1)),
     ).toBeNull();
   });
 
-  it('rejects decompression bombs that exceed the inflated byte limit', () => {
-    const bomb = deflateSync(new Uint8Array(MAX_INFLATED_BYTES + 1));
+  it('rejects decompression bombs that exceed the inflated byte limit', async () => {
+    const bomb = await deflate(new Uint8Array(MAX_INFLATED_BYTES + 1));
     const param = base64UrlEncode(bomb);
 
     expect(param.length).toBeLessThan(MAX_SHARE_PARAM_LENGTH);
-    expect(decodeShowShareParam(param)).toBeNull();
+    expect(await decodeShowShareParam(param)).toBeNull();
   });
 
-  it('rejects uncompressed payloads', () => {
+  it('rejects uncompressed payloads', async () => {
     const param = base64UrlEncode(
       new TextEncoder().encode(
         JSON.stringify({
@@ -141,28 +160,26 @@ describe('decodeShowShareParam', () => {
       ),
     );
 
-    expect(decodeShowShareParam(param)).toBeNull();
+    expect(await decodeShowShareParam(param)).toBeNull();
   });
 
-  it('rejects v1 share payloads', () => {
+  it('rejects v1 share payloads', async () => {
     const param = base64UrlEncode(
-      deflateSync(
-        new TextEncoder().encode(
-          JSON.stringify({
-            v: 1,
-            showName: 'Old Show',
-            showDate: '2025-06-01',
-            persons: [],
-            scenes: [],
-          }),
-        ),
+      await deflate(
+        JSON.stringify({
+          v: 1,
+          showName: 'Old Show',
+          showDate: '2025-06-01',
+          persons: [],
+          scenes: [],
+        }),
       ),
     );
 
-    expect(decodeShowShareParam(param)).toBeNull();
+    expect(await decodeShowShareParam(param)).toBeNull();
   });
 
-  it('sanitizes malicious names from compact share payloads', () => {
+  it('sanitizes malicious names from compact share payloads', async () => {
     const payload = {
       v: 2,
       n: '  Evil Show\u0000  ',
@@ -170,11 +187,9 @@ describe('decodeShowShareParam', () => {
       p: [['  Alice\u0007  ']],
       s: [['Opening', 0, []]],
     };
-    const param = base64UrlEncode(
-      deflateSync(new TextEncoder().encode(JSON.stringify(payload))),
-    );
+    const param = base64UrlEncode(await deflate(JSON.stringify(payload)));
 
-    const decoded = decodeShowShareParam(param);
+    const decoded = await decodeShowShareParam(param);
 
     expect(decoded?.showName).toBe('Evil Show');
     expect(decoded?.persons[0]?.name).toBe('Alice');

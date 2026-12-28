@@ -16,7 +16,7 @@ Client-side improv **show** builder — roster, lineup, cast assignments, print/
 
 ## Setup & dev
 
-Node 26+ ([`.nvmrc`](.nvmrc)), pnpm 11+.
+Node 26+ ([`.nvmrc`](.nvmrc)), pnpm 12+.
 
 ```bash
 pnpm install --frozen-lockfile

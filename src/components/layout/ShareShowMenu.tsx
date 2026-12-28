@@ -30,7 +30,7 @@ import {
   showShareJsonCopied,
 } from '@/lib/show-share-feedback';
 import {
-  copyShareUrl,
+  copyPendingText,
   copyShowJson,
   hasSkippedSharePrivacy,
   nativeShareShowUrl,
@@ -56,24 +56,6 @@ export function ShareShowMenu() {
 
   const shareLabel = formatShowDisplayName(showName);
   const nativeShareAvailable = shouldUseNativeShare();
-
-  const buildShareUrl = () => {
-    const result = encodeShowShareParam({
-      showName,
-      showDate,
-      showVenue,
-      showTime,
-      persons,
-      scenes,
-    });
-
-    if ('error' in result) {
-      showShareError(result.error, t);
-      return null;
-    }
-
-    return result.url;
-  };
 
   const buildShowJson = () =>
     serializeShowExport({
@@ -105,17 +87,27 @@ export function ShareShowMenu() {
       return;
     }
 
-    const url = buildShareUrl();
-    if (!url) return;
+    const encoding = encodeShowShareParam({
+      showName,
+      showDate,
+      showVenue,
+      showTime,
+      persons,
+      scenes,
+    });
 
     if (action === 'share') {
+      const result = await encoding;
+      if ('error' in result) {
+        showShareError(result.error, t);
+        return;
+      }
+
       const outcome = await nativeShareShowUrl({
-        url,
+        url: result.url,
         title: shareLabel,
         text: t('share.nativeText', { showName: shareLabel }),
       });
-
-      if (outcome === 'cancelled') return;
 
       if (outcome === 'failed') {
         showShareError('copy_failed', t);
@@ -124,7 +116,18 @@ export function ShareShowMenu() {
       return;
     }
 
-    const outcome = await copyShareUrl(url);
+    const outcome = await copyPendingText(
+      encoding.then((result) => {
+        if ('error' in result) throw new Error(result.error);
+        return result.url;
+      }),
+    );
+    const result = await encoding;
+
+    if ('error' in result) {
+      showShareError(result.error, t);
+      return;
+    }
 
     if (outcome === 'copied') {
       showShareCopied(t);

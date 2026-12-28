@@ -28,9 +28,8 @@ function encodePngIco(pngBuffers: Buffer[]): Buffer {
   const entries = Buffer.alloc(entrySize * count);
   let offset = dataOffset;
 
-  for (let index = 0; index < count; index += 1) {
-    const png = pngBuffers[index];
-    const size = pngBuffers[index].length;
+  for (const [index, png] of pngBuffers.entries()) {
+    const size = png.length;
     const { width, height } = pngDimensions(png);
     const entryOffset = index * entrySize;
 

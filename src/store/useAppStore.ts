@@ -308,10 +308,14 @@ export const useAppStore = create<AppStore>()(
           if (!canAddScene(state.scenes.length)) return state;
 
           const index = state.scenes.findIndex((scene) => scene.id === id);
-          if (index === -1) return state;
+          const scene = state.scenes[index];
+          if (!scene) return state;
 
-          const scenes = [...state.scenes];
-          scenes.splice(index + 1, 0, cloneScene(scenes[index]));
+          const scenes = state.scenes.toSpliced(
+            index + 1,
+            0,
+            cloneScene(scene),
+          );
 
           return patchActiveShow(state, { scenes });
         });
@@ -336,8 +340,9 @@ export const useAppStore = create<AppStore>()(
 
         set((state) => {
           const index = before.scenes.findIndex((scene) => scene.id === id);
+          const removed = before.scenes[index];
           if (
-            index === -1 ||
+            !removed ||
             sceneExists(state.scenes, id) ||
             !canAddScene(state.scenes.length)
           ) {
@@ -345,7 +350,6 @@ export const useAppStore = create<AppStore>()(
           }
 
           const persons = withPurgedPersons(state.persons, before);
-          const removed = before.scenes[index];
           const { hostId } = removed;
 
           // Follow the closest earlier scene, in case others moved since.
@@ -382,14 +386,19 @@ export const useAppStore = create<AppStore>()(
         }
 
         set((state) => {
-          const scenes = [...state.scenes];
-          const fromIndex = scenes.findIndex((scene) => scene.id === activeId);
-          const toIndex = scenes.findIndex((scene) => scene.id === overId);
+          const fromIndex = state.scenes.findIndex(
+            (scene) => scene.id === activeId,
+          );
+          const toIndex = state.scenes.findIndex(
+            (scene) => scene.id === overId,
+          );
+          const moved = state.scenes[fromIndex];
 
-          if (fromIndex === -1 || toIndex === -1) return state;
+          if (!moved || toIndex === -1) return state;
 
-          const [moved] = scenes.splice(fromIndex, 1);
-          scenes.splice(toIndex, 0, moved);
+          const scenes = state.scenes
+            .toSpliced(fromIndex, 1)
+            .toSpliced(toIndex, 0, moved);
 
           return patchActiveShow(state, { scenes });
         });
@@ -404,16 +413,19 @@ export const useAppStore = create<AppStore>()(
         }
 
         set((state) => {
-          const scenes = [...state.scenes];
-          const index = scenes.findIndex((scene) => scene.id === sceneId);
+          const index = state.scenes.findIndex((scene) => scene.id === sceneId);
+          const moved = state.scenes[index];
 
-          if (index === -1) return state;
+          if (!moved) return state;
 
           const targetIndex = direction === 'up' ? index - 1 : index + 1;
-          if (targetIndex < 0 || targetIndex >= scenes.length) return state;
+          if (targetIndex < 0 || targetIndex >= state.scenes.length) {
+            return state;
+          }
 
-          const [moved] = scenes.splice(index, 1);
-          scenes.splice(targetIndex, 0, moved);
+          const scenes = state.scenes
+            .toSpliced(index, 1)
+            .toSpliced(targetIndex, 0, moved);
 
           return patchActiveShow(state, { scenes });
         });

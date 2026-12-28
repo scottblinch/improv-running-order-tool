@@ -6,9 +6,12 @@ import {
   sanitizeShowVenue,
   INPUT_LIMITS,
 } from '@/lib/input-security';
-import { isShowTimeString } from '@/lib/show-date';
 import { EMPTY_ACTIVE_SHOW_ID } from '@/lib/show-workspace';
-import { toIsoDateString } from '@/lib/show-date';
+import {
+  isIsoDateString,
+  isShowTimeString,
+  toIsoDateString,
+} from '@/lib/show-date';
 import type {
   PersistedState,
   Person,
@@ -77,22 +80,9 @@ function normalizeShowTime(raw: unknown): string {
 }
 
 function normalizeShowDate(raw: unknown): string {
-  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-    return toIsoDateString();
-  }
-
-  const [year, month, day] = raw.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return toIsoDateString();
-  }
-
-  return raw;
+  return typeof raw === 'string' && isIsoDateString(raw)
+    ? raw
+    : toIsoDateString();
 }
 
 function normalizeUpdatedAt(raw: unknown): string {
@@ -171,19 +161,11 @@ export function parsePersistedWorkspace(raw: unknown): WorkspacePersistedState {
     .map(normalizeShowRecord)
     .filter((show): show is ShowRecord => show !== null);
 
-  if (shows.length === 0) {
-    if (Array.isArray(raw.shows) && raw.shows.length === 0) {
-      return { activeShowId: EMPTY_ACTIVE_SHOW_ID, shows: [] };
-    }
+  const activeShow =
+    shows.find((show) => show.id === raw.activeShowId) ?? shows[0];
+  if (!activeShow) return emptyWorkspace();
 
-    return emptyWorkspace();
-  }
-
-  const activeShowId = shows.some((show) => show.id === raw.activeShowId)
-    ? raw.activeShowId
-    : shows[0].id;
-
-  return { activeShowId, shows };
+  return { activeShowId: activeShow.id, shows };
 }
 
 export function hydrateWorkspaceState(
@@ -196,11 +178,15 @@ export function hydrateWorkspaceState(
         id: show.id,
         updatedAt: show.updatedAt,
         ...slice,
+        ...(show.shareKey ? { shareKey: show.shareKey } : {}),
       };
     })
     .slice(0, INPUT_LIMITS.maxShows);
 
-  if (shows.length === 0) {
+  const activeShow =
+    shows.find((show) => show.id === workspace.activeShowId) ?? shows[0];
+
+  if (!activeShow) {
     return {
       activeShowId: EMPTY_ACTIVE_SHOW_ID,
       shows: [],
@@ -213,13 +199,8 @@ export function hydrateWorkspaceState(
     };
   }
 
-  const activeShowId = shows.some((show) => show.id === workspace.activeShowId)
-    ? workspace.activeShowId
-    : shows[0].id;
-
-  const activeSlice = sanitizePersistedState(
-    shows.find((show) => show.id === activeShowId) ?? shows[0],
-  );
+  const activeShowId = activeShow.id;
+  const activeSlice = sanitizePersistedState(activeShow);
 
   return {
     activeShowId,

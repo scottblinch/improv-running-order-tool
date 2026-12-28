@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import browserslist from 'browserslist';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
@@ -9,10 +8,12 @@ import babel from '@rolldown/plugin-babel';
 import { browserslistToTargets } from 'lightningcss';
 import { VitePWA } from 'vite-plugin-pwa';
 
-import { socialMetaPlugin } from './vite-social-meta';
-import { PWA_SHORT_NAME, SITE_DESCRIPTION, SITE_TITLE } from './site-metadata';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { socialMetaPlugin } from './vite-social-meta.ts';
+import {
+  PWA_SHORT_NAME,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+} from './site-metadata.ts';
 
 const productionContentSecurityPolicy = [
   "default-src 'self'",
@@ -70,7 +71,7 @@ const pwaManifestIcons = [
 ] as const;
 
 const browserslistOptions = {
-  path: __dirname,
+  path: import.meta.dirname,
   env: process.env.BROWSERSLIST_ENV ?? 'production',
 };
 
@@ -135,7 +136,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {

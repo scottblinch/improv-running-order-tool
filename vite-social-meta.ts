@@ -11,7 +11,7 @@ import {
   SITE_AUTHOR,
   SITE_DESCRIPTION,
   SITE_TITLE,
-} from './site-metadata';
+} from './site-metadata.ts';
 
 function resolveSiteUrl(): string {
   return (process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, '');

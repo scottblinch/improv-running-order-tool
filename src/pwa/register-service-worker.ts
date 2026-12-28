@@ -16,17 +16,18 @@ function listenForServiceWorkerUpdates(
 export function registerServiceWorker() {
   if (!import.meta.env.PROD) return;
 
-  const updateSW = registerSW({
+  registerSW({
     immediate: true,
-    onNeedRefresh() {
+    // The new worker is already active. Without this hook the plugin reloads the
+    // page itself, losing anything typed into an open dialog.
+    onNeedReload() {
       toast(i18n.t('pwa.updateTitle'), {
+        id: 'pwa-update',
         description: i18n.t('pwa.updateDescription'),
         duration: Infinity,
         action: {
           label: i18n.t('pwa.updateAction'),
-          onClick: () => {
-            void updateSW(true);
-          },
+          onClick: () => window.location.reload(),
         },
       });
     },

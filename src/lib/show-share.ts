@@ -1,5 +1,3 @@
-import { deflateSync, inflateSync } from 'fflate';
-
 import {
   sanitizePersistedState,
   sanitizePlayerTarget,
@@ -48,7 +46,7 @@ function base64UrlEncode(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
-function base64UrlDecode(value: string): Uint8Array | null {
+function base64UrlDecode(value: string): Uint8Array<ArrayBuffer> | null {
   try {
     const padded = value.replace(/-/g, '+').replace(/_/g, '/');
     const remainder = padded.length % 4;
@@ -71,32 +69,50 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function parseJsonBytes(bytes: Uint8Array): unknown {
-  return JSON.parse(new TextDecoder().decode(bytes));
+/** Raw deflate, the format of every link shared so far. */
+const COMPRESSION_FORMAT = 'deflate-raw';
+
+async function deflate(text: string): Promise<Uint8Array> {
+  const stream = new Blob([text])
+    .stream()
+    .pipeThrough(new CompressionStream(COMPRESSION_FORMAT));
+
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-type InflateResult =
-  | { ok: true; data: Uint8Array }
-  | { ok: false; reason: 'error' | 'too_large' };
-
-function safeInflate(bytes: Uint8Array): InflateResult {
+/** Stops as soon as the output passes the limit; null if too large or invalid. */
+async function safeInflate(
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<string | null> {
   try {
-    const inflated = inflateSync(bytes);
-    if (inflated.length > MAX_INFLATED_BYTES) {
-      return { ok: false, reason: 'too_large' };
-    }
+    const reader = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream(COMPRESSION_FORMAT))
+      .getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    let size = 0;
 
-    return { ok: true, data: inflated };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+
+      size += value.byteLength;
+      if (size > MAX_INFLATED_BYTES) {
+        void reader.cancel().catch(() => undefined);
+        return null;
+      }
+
+      text += decoder.decode(value, { stream: true });
+    }
   } catch {
-    return { ok: false, reason: 'error' };
+    return null;
   }
 }
 
-function safeParseJsonBytes(bytes: Uint8Array): unknown | null {
-  if (bytes.length > MAX_INFLATED_BYTES) return null;
-
+function safeParseJson(json: string): unknown {
   try {
-    return parseJsonBytes(bytes);
+    return JSON.parse(json);
   } catch {
     return null;
   }
@@ -198,14 +214,13 @@ function decodeCompactScene(entry: unknown, persons: Person[]): Scene | null {
 
   const hostIdx = typeof entry[1] === 'number' ? entry[1] : null;
   const isAllPlay = entry[3] === 1;
-  const hostId =
-    hostIdx !== null && persons[hostIdx] ? persons[hostIdx].id : null;
+  const hostId = hostIdx === null ? null : (persons[hostIdx]?.id ?? null);
   const playerIds = isAllPlay
     ? []
     : entry[2]
         .filter((index): index is number => typeof index === 'number')
-        .filter((index) => index >= 0 && index < persons.length)
-        .map((index) => persons[index].id);
+        .map((index) => persons[index]?.id)
+        .filter((id) => id !== undefined);
 
   return {
     id: crypto.randomUUID(),
@@ -244,13 +259,15 @@ function expandCompactPayload(
   });
 }
 
-export function encodeShowShareParam(state: PersistedState): ShareUrlResult {
+export async function encodeShowShareParam(
+  state: PersistedState,
+): Promise<ShareUrlResult> {
   const sanitized = sanitizePersistedState(state);
 
   try {
     const payload = toCompactPayload(sanitized);
     const json = JSON.stringify(payload);
-    const compressed = deflateSync(new TextEncoder().encode(json));
+    const compressed = await deflate(json);
     const param = base64UrlEncode(compressed);
 
     if (param.length > MAX_SHARE_PARAM_LENGTH) {
@@ -271,16 +288,18 @@ export function buildShareUrl(param: string): string {
   return url.toString();
 }
 
-export function decodeShowShareParam(param: string): PersistedState | null {
+export async function decodeShowShareParam(
+  param: string,
+): Promise<PersistedState | null> {
   if (param.length > MAX_SHARE_PARAM_LENGTH) return null;
 
   const bytes = base64UrlDecode(param);
   if (!bytes) return null;
 
-  const inflation = safeInflate(bytes);
-  if (!inflation.ok) return null;
+  const json = await safeInflate(bytes);
+  if (json === null) return null;
 
-  const parsed = safeParseJsonBytes(inflation.data);
+  const parsed = safeParseJson(json);
   if (!isRecord(parsed)) return null;
 
   return expandCompactPayload(parsed);

@@ -17,7 +17,7 @@ import { MobileCollapsiblePanel } from '@/components/layout/MobileCollapsiblePan
 import { ShareConfirmDialog } from '@/components/layout/ShareConfirmDialog';
 import { ShowDetailsDialog } from '@/components/layout/ShowDetailsDialog';
 import { SkipLink } from '@/components/layout/SkipLink';
-import { DesktopDndProvider } from '@/components/dnd/desktop-dnd-context';
+import { DesktopDndContext } from '@/components/dnd/desktop-dnd-context';
 import { DragPreviewChip } from '@/components/dnd/DragPreviewChip';
 import { PersonRow } from '@/components/roster/PersonRow';
 import { RosterQuickAdd } from '@/components/roster/RosterQuickAdd';
@@ -47,11 +47,11 @@ function renderPersonRow(person: Person = testPerson) {
   useAppStore.setState({ persons: [person], scenes: [] });
 
   return renderWithUiProviders(
-    <DesktopDndProvider value={false}>
+    <DesktopDndContext value={false}>
       <ul>
         <PersonRow person={person} />
       </ul>
-    </DesktopDndProvider>,
+    </DesktopDndContext>,
   );
 }
 

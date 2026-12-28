@@ -12,7 +12,7 @@ Client-side React SPA for improv **shows**: roster, lineup (scene order + cast),
 
 ## 2. Stack
 
-React, Vite, TypeScript, Tailwind 4, shadcn/Radix, Zustand + persist, `@dnd-kit` (desktop), i18next/ICU, `fflate` (share URLs), `vite-plugin-pwa`, Vitest + axe, Oxlint (jsx-a11y, React), Husky.
+React, Vite, TypeScript, Tailwind 4, shadcn/Radix, Zustand + persist, `@dnd-kit` (desktop), i18next/ICU, Compression Streams (share URLs), `vite-plugin-pwa`, Vitest + axe, Oxlint (jsx-a11y, React), Husky.
 
 ## 3. Data model
 
@@ -98,7 +98,7 @@ export interface WorkspacePersistedState {
 
 **JSON (single show):** Share menu — Download JSON, Copy JSON. Show switcher and empty workspace — import from file or paste JSON (confirm → new saved show with remapped IDs). Max 32 shows enforced.
 
-**PWA:** NetworkFirst HTML; SW update on visibility; data stays local. Icons from `public/favicon.svg` (`pnpm generate:pwa-assets`, `generate:og-image`). `site-metadata.ts` for meta/manifest.
+**PWA:** NetworkFirst HTML; SW update on visibility, with a toast to reload; data stays local. Icons from `public/favicon.svg` (`pnpm generate:pwa-assets`, `generate:og-image`). `site-metadata.ts` for meta/manifest.
 
 **Confirmations** (`AlertDialog`): delete person/show, duplicate show, share/export (until skipped), JSON import. No confirm: clear absent, delete scene, mark absent, all play, slot remove, rename, duplicate scene.
 

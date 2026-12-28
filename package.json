@@ -4,7 +4,7 @@
   "description": "Build and manage improv show lineups, cast assignments, and print-ready running orders. Client-side only; data stays in your browser.",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@11.3.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=26"
   },
@@ -45,8 +45,6 @@
     "@fontsource-variable/geist": "^5.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "date-fns": "^4.4.0",
-    "fflate": "^0.8.4",
     "i18next": "^27.2.16",
     "i18next-icu": "^2.7.1",
     "lucide-react": "^1.96.0",

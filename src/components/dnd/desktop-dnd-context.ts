@@ -1,9 +1,7 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
-const DesktopDndContext = createContext(false);
-
-export const DesktopDndProvider = DesktopDndContext.Provider;
+export const DesktopDndContext = createContext(false);
 
 export function useDesktopDndEnabled(): boolean {
-  return useContext(DesktopDndContext);
+  return use(DesktopDndContext);
 }

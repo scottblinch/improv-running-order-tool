@@ -33,6 +33,7 @@ function countOpenPlayerSpots(persons: Person[], scene: Scene): number {
 function rankHost(
   persons: Person[],
   scenes: Scene[],
+  scene: Scene,
   sceneIndex: number,
   personId: PersonId,
 ): number[] {
@@ -46,7 +47,7 @@ function rankHost(
     scenes[sceneIndex + 1]?.hostId === personId;
 
   return [
-    Number(personPlaysInScene(persons, scenes[sceneIndex], personId)),
+    Number(personPlaysInScene(persons, scene, personId)),
     hostCount,
     Number(hostsNeighbor),
     playerCount,
@@ -55,7 +56,8 @@ function rankHost(
 
 function compareRanks(a: number[], b: number[]): number {
   for (const [index, value] of a.entries()) {
-    if (value !== b[index]) return value - b[index];
+    const difference = value - (b[index] ?? 0);
+    if (difference !== 0) return difference;
   }
   return 0;
 }
@@ -70,10 +72,10 @@ function isInScene(scene: Scene | undefined, personId: PersonId): boolean {
 function rankPlayer(
   persons: Person[],
   scenes: Scene[],
+  scene: Scene,
   sceneIndex: number,
   personId: PersonId,
 ): number[] {
-  const scene = scenes[sceneIndex];
   const { hostCount, playerCount } = countPersonSceneRoles(
     scenes,
     personId,
@@ -100,19 +102,23 @@ function rankPlayer(
   ];
 }
 
+/** Null when there are no candidates. */
 function pickLowest(
   candidates: Person[],
   rank: (personId: PersonId) => number[],
   random: Random,
-): PersonId {
+): PersonId | null {
   const ranked = candidates
     .map(({ id }) => ({ id, rank: rank(id) }))
     .toSorted((a, b) => compareRanks(a.rank, b.rank));
+  const [lowest] = ranked;
+  if (!lowest) return null;
+
   const tied = ranked.filter(
-    (entry) => compareRanks(entry.rank, ranked[0].rank) === 0,
+    (entry) => compareRanks(entry.rank, lowest.rank) === 0,
   );
 
-  return tied[Math.floor(random() * tied.length)].id;
+  return tied[Math.floor(random() * tied.length)]?.id ?? null;
 }
 
 export function canAutoFillCast(persons: Person[], scenes: Scene[]): boolean {
@@ -150,9 +156,11 @@ export function pickCast(
 
     const personId = pickLowest(
       candidates,
-      (id) => rankHost(persons, filled, index, id),
+      (id) => rankHost(persons, filled, scene, index, id),
       random,
     );
+    if (!personId) continue;
+
     filled[index] = { ...scene, hostId: personId };
     assignments.push({ sceneId: scene.id, castRole: 'host', personId });
   }
@@ -161,17 +169,20 @@ export function pickCast(
     const openSpots = countOpenPlayerSpots(persons, scene);
 
     for (let spot = 0; spot < openSpots; spot++) {
-      const { playerIds } = filled[index];
-      const available = candidates.filter(({ id }) => !playerIds.includes(id));
-      if (available.length === 0) break;
+      const current = filled[index];
+      if (!current) break;
 
+      const { playerIds } = current;
+      const available = candidates.filter(({ id }) => !playerIds.includes(id));
       const personId = pickLowest(
         available,
-        (id) => rankPlayer(persons, filled, index, id),
+        (id) => rankPlayer(persons, filled, current, index, id),
         random,
       );
+      if (!personId) break;
+
       filled[index] = {
-        ...filled[index],
+        ...current,
         playerIds: [...playerIds, personId],
       };
       assignments.push({ sceneId: scene.id, castRole: 'player', personId });

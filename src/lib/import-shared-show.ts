@@ -14,13 +14,13 @@ export type ShareImportResult =
   | { kind: 'success'; outcome: 'imported' | 'existing' };
 
 /** Read `?show=`, import into the workspace, and strip the param from the URL. */
-export function processShareImportFromLocation(): ShareImportResult {
+export async function processShareImportFromLocation(): Promise<ShareImportResult> {
   const param = readShareParamFromLocation();
   if (!param) return { kind: 'none' };
 
   clearShareParamFromLocation();
 
-  const payload = decodeShowShareParam(param);
+  const payload = await decodeShowShareParam(param);
   if (!payload) {
     return { kind: 'error', error: 'invalid' };
   }

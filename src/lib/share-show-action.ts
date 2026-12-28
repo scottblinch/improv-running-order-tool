@@ -64,6 +64,27 @@ export async function copyShareUrl(url: string): Promise<'copied' | 'failed'> {
   }
 }
 
+/**
+ * Copy text that isn't ready yet. Safari only allows this if the write starts
+ * during the click, so the clipboard is handed a promise.
+ */
+export async function copyPendingText(
+  text: Promise<string>,
+): Promise<'copied' | 'failed'> {
+  const blob = text.then((value) => new Blob([value], { type: 'text/plain' }));
+  // The clipboard may be unavailable and never look at the promise.
+  blob.catch(() => undefined);
+
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({ 'text/plain': blob }),
+    ]);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}
+
 export async function copyShowJson(json: string): Promise<'copied' | 'failed'> {
   return copyShareUrl(json);
 }

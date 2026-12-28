@@ -20,7 +20,7 @@ import {
 
 import { DragPreviewChip } from '@/components/dnd/DragPreviewChip';
 import { sceneAwareKeyboardCoordinates } from '@/components/dnd/keyboard-coordinates';
-import { DesktopDndProvider } from '@/components/dnd/desktop-dnd-context';
+import { DesktopDndContext } from '@/components/dnd/desktop-dnd-context';
 import { useIsDesktopDnd } from '@/hooks/useIsDesktopDnd';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
 import { useTranslation } from '@/i18n';
@@ -269,13 +269,13 @@ export function AppDndProvider({ children }: AppDndProviderProps) {
   };
 
   if (!isDesktopDnd) {
-    return <DesktopDndProvider value={false}>{children}</DesktopDndProvider>;
+    return <DesktopDndContext value={false}>{children}</DesktopDndContext>;
   }
 
   const sceneSortableIds = scenes.map((scene) => sceneDragId(scene.id));
 
   return (
-    <DesktopDndProvider value={true}>
+    <DesktopDndContext value={true}>
       <DndContext
         sensors={sensors}
         accessibility={{
@@ -308,6 +308,6 @@ export function AppDndProvider({ children }: AppDndProviderProps) {
           ) : null}
         </DragOverlay>
       </DndContext>
-    </DesktopDndProvider>
+    </DesktopDndContext>
   );
 }

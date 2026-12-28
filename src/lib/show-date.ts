@@ -9,16 +9,7 @@ export function toIsoDateString(date: Date = new Date()): string {
 }
 
 export function isIsoDateString(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-  );
+  return isoDateToDate(value) !== undefined;
 }
 
 export function formatPrintDate(isoDate: string): string {
@@ -39,26 +30,30 @@ export function formatShowDisplayName(showName: string): string {
   return showName.trim() || i18n.t('app.defaultShowName');
 }
 
+/** Local midnight on a real calendar date, or undefined. */
 export function isoDateToDate(isoDate: string): Date | undefined {
-  if (!isIsoDateString(isoDate)) return undefined;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return undefined;
 
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return new Date(year, month - 1, day);
+  const [year = 0, month = 0, day = 0] = match.slice(1).map(Number);
+  const date = new Date(year, month - 1, day);
+  const isRealDate =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+
+  return isRealDate ? date : undefined;
 }
 
 /** 24-hour HH:mm, or empty when unset. */
 export function isShowTimeString(value: string): boolean {
-  if (value === '') return true;
-  if (!/^\d{2}:\d{2}$/.test(value)) return false;
-
-  const [hours, minutes] = value.split(':').map(Number);
-  return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
+  return value === '' || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
 export function formatPrintTime(time: string): string {
   if (!isShowTimeString(time) || time === '') return '';
 
-  const [hours, minutes] = time.split(':').map(Number);
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
   const date = new Date(2000, 0, 1, hours, minutes);
 
   return new Intl.DateTimeFormat(i18n.language, {
