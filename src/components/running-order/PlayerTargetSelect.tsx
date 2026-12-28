@@ -27,7 +27,7 @@ const TARGET_OPTIONS = Array.from(
 
 type PlayerTargetSelectProps = {
   scene: Scene;
-  /** Called instead of switching directly, so the caller can confirm first. */
+  /** Called instead of switching directly, so the caller can offer undo. */
   onSelectAllPlay: () => void;
 };
 

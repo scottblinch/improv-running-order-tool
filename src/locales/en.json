@@ -61,6 +61,7 @@
     "removedScene": "Removed {name} from lineup",
     "duplicatedScene": "Duplicated {source} as {name}",
     "enabledAllPlay": "All play enabled in {scene}",
+    "undone": "Undone",
     "closeToast": "Close notification",
     "scrollUp": "Scroll up",
     "scrollDown": "Scroll down",
@@ -212,8 +213,7 @@
     "deleteItemTitle": "Delete {name}",
     "renameTitle": "Rename performer",
     "renameDescription": "Update how this person appears in the roster and scene slots.",
-    "markAbsentTitle": "Mark {name} absent?",
-    "markAbsentDescription": "They will stay in assigned scene slots with a warning style, but cannot be dragged into new slots until cleared.",
+    "absentKeepsSlots": "They keep their scene slots, shown with a warning.",
     "deleteTitle": "Delete {name}?",
     "deleteDescriptionNoAssignments": "They will be permanently removed from the roster.",
     "deleteDescriptionWithAssignments": "Choose whether to remove their scene assignments or keep them as warning slots in the show.",
@@ -265,11 +265,7 @@
     "noPerformersAvailable": "No performers available to assign.",
     "renameTitle": "Rename scene",
     "renameDescription": "Update how this scene appears in the lineup and printout.",
-    "removeTitle": "Remove {name}?",
-    "removeDescription": "This removes the scene and all host and player assignments for it.",
-    "allPlayTitle": "Switch to all play?",
-    "allPlayDescription": "This removes {count, plural, one {# assigned player} other {# assigned players}} from {sceneName} and marks the scene as all play.",
-    "switchToAllPlay": "Switch to all play"
+    "restoreSceneFull": "Could not restore {name}. The lineup is full."
   },
   "show": {
     "detailsTitle": "Show details",

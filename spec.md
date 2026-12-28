@@ -76,7 +76,7 @@ export interface WorkspacePersistedState {
 
 ## 5. Rules
 
-**Casting:** multi-scene OK; host+player same scene OK; no duplicate `playerIds`; players stored in add order, shown and printed A–Z; all play clears players (confirm if replacing names).
+**Casting:** multi-scene OK; host+player same scene OK; no duplicate `playerIds`; players stored in add order, shown and printed A–Z; all play clears players (toast offers undo if replacing names).
 
 **Number of players:** header dropdown on each scene: unlimited (default), all play, or 1–16. The number is a goal, not a limit; choosing one (or unlimited) turns all play off. Shown as “2/4”, not counting absent or removed players, with a red border while under or over the number. Kept during all play, and restored if all play is removed from the players slot. Included in share links, JSON and duplicates; not printed.
 
@@ -84,9 +84,11 @@ export interface WorkspacePersistedState {
 
 **Clear all:** removes every host and player, including hand-picked, absent and removed people; keeps scenes, all play and numbers. No confirm; toast offers undo, which restores slots still empty.
 
+**Undo:** auto-fill, clear all, delete scene, mark absent, and all play that replaces names show a 10-second toast with Undo, also on Cmd/Ctrl+Z outside text fields and dialogs. Latest action only; reverses just that change, keeping later edits. Gone after switching shows or toggling print preview.
+
 **Moving cast (desktop):** drag a cast chip to another scene or role; it moves, not copies. Dropping on a host replaces them; dropping on all play switches to named players. No change if already a player there or the scene is full. Pointer only.
 
-**Absent:** toggle both ways; confirm when marking on; not draggable; warning slots in lineup.
+**Absent:** toggle both ways; toast offers undo when marking on; not draggable; warning slots in lineup.
 
 **Delete person:** `clearScenes` or soft `keepAssignments` (warning slots).
 
@@ -98,7 +100,7 @@ export interface WorkspacePersistedState {
 
 **PWA:** NetworkFirst HTML; SW update on visibility; data stays local. Icons from `public/favicon.svg` (`pnpm generate:pwa-assets`, `generate:og-image`). `site-metadata.ts` for meta/manifest.
 
-**Confirmations** (`AlertDialog`): delete person/scene/show, duplicate show, mark absent, all play with players, share/export (until skipped), JSON import. No confirm: clear absent, slot remove, rename, duplicate scene.
+**Confirmations** (`AlertDialog`): delete person/show, duplicate show, share/export (until skipped), JSON import. No confirm: clear absent, delete scene, mark absent, all play, slot remove, rename, duplicate scene.
 
 ## 6. Accessibility
 
@@ -114,7 +116,7 @@ Strings in `src/locales/en.json`. Layered `components/` (ui, layout, shared, fea
 | ------------------ | ---------------------------- |
 | Casting            | Multi-scene; host+player OK  |
 | All play           | Clears named players         |
-| Absent             | Toggle; confirm on mark      |
+| Absent             | Toggle; undo on mark         |
 | Multi-show         | Up to 32; empty default      |
 | Share              | URL param; no server storage |
 | Print              | Browser print; running order |

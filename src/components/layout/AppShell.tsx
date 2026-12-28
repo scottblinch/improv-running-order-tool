@@ -6,6 +6,7 @@ import { RosterPanel } from '@/components/roster/RosterPanel';
 import { RunningOrderPanel } from '@/components/running-order/RunningOrderPanel';
 import { AppDndProvider } from '@/components/dnd/AppDndProvider';
 import { A11yLiveRegion } from '@/components/a11y/A11yLiveRegion';
+import { useUndoToast } from '@/hooks/useUndoToast';
 import { hasSavedShows } from '@/lib/show-workspace';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/useAppStore';
@@ -15,6 +16,7 @@ export function AppShell() {
   const printPreview = usePrintPreviewStore((state) => state.enabled);
   const shows = useAppStore((state) => state.shows);
   const hasShows = hasSavedShows({ shows });
+  useUndoToast();
 
   return (
     <div

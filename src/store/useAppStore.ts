@@ -102,8 +102,21 @@ function purgeUnassignedSoftDeletedPersons(
   );
 }
 
-/** The persons and scenes from just before a clear, for undo. */
-export type ClearedCast = Pick<PersistedState, 'persons' | 'scenes'>;
+/** Purging drops removed performers for good, so undo has to bring them back. */
+function withPurgedPersons(
+  persons: PersistedState['persons'],
+  before: LineupSnapshot,
+): PersistedState['persons'] {
+  return [
+    ...persons,
+    ...before.persons.filter(
+      ({ id, isDeleted }) => isDeleted && !personExists(persons, id),
+    ),
+  ];
+}
+
+/** The persons and scenes from just before a change, for undo. */
+export type LineupSnapshot = Pick<PersistedState, 'persons' | 'scenes'>;
 
 export type CastPosition = { sceneId: SceneId; castRole: CastSlotRole };
 
@@ -116,6 +129,8 @@ export interface AppActions {
   renameScene: (id: SceneId, name: string) => void;
   duplicateScene: (id: SceneId) => void;
   removeScene: (id: SceneId) => void;
+  /** Returns false if the lineup has since filled up. */
+  undoRemoveScene: (id: SceneId, before: LineupSnapshot) => boolean;
   reorderScenes: (activeId: SceneId, overId: SceneId) => void;
   moveScene: (sceneId: SceneId, direction: 'up' | 'down') => void;
   assignHost: (sceneId: SceneId, personId: PersonId) => void;
@@ -125,9 +140,9 @@ export interface AppActions {
   /** Removes auto-filled cast, skipping any changed since. */
   undoAutoFillCast: (assignments: CastAssignment[]) => void;
   /** Removes every host and player, keeping all play and player targets. */
-  clearCast: () => ClearedCast;
+  clearCast: () => LineupSnapshot;
   /** Puts cleared cast back into slots still empty. */
-  undoClearCast: (cleared: ClearedCast) => void;
+  undoClearCast: (cleared: LineupSnapshot) => void;
   addPlayer: (sceneId: SceneId, personId: PersonId) => void;
   replacePlayer: (
     sceneId: SceneId,
@@ -142,6 +157,8 @@ export interface AppActions {
     to: CastPosition,
   ) => boolean;
   setAllPlay: (sceneId: SceneId, isAllPlay: boolean) => void;
+  /** Brings back the named players, unless others were added since. */
+  undoAllPlay: (sceneId: SceneId, before: LineupSnapshot) => void;
   /** Also turns all play off. */
   setPlayerTarget: (sceneId: SceneId, playerTarget: number | null) => void;
   setShowDetails: (details: ShowDetails) => void;
@@ -314,6 +331,47 @@ export const useAppStore = create<AppStore>()(
         });
       },
 
+      undoRemoveScene: (id, before) => {
+        let restored = false;
+
+        set((state) => {
+          const index = before.scenes.findIndex((scene) => scene.id === id);
+          if (
+            index === -1 ||
+            sceneExists(state.scenes, id) ||
+            !canAddScene(state.scenes.length)
+          ) {
+            return state;
+          }
+
+          const persons = withPurgedPersons(state.persons, before);
+          const removed = before.scenes[index];
+          const { hostId } = removed;
+
+          // Follow the closest earlier scene, in case others moved since.
+          const previous = before.scenes
+            .slice(0, index)
+            .findLast((scene) => sceneExists(state.scenes, scene.id));
+          const position =
+            state.scenes.findIndex((scene) => scene.id === previous?.id) + 1;
+          const scenes = state.scenes.toSpliced(position, 0, {
+            ...removed,
+            hostId: hostId && personExists(persons, hostId) ? hostId : null,
+            playerIds: removed.playerIds.filter((personId) =>
+              personExists(persons, personId),
+            ),
+          });
+
+          restored = true;
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(persons, scenes),
+          });
+        });
+
+        return restored;
+      },
+
       reorderScenes: (activeId, overId) => {
         if (
           activeId === overId ||
@@ -449,7 +507,7 @@ export const useAppStore = create<AppStore>()(
       },
 
       clearCast: () => {
-        let cleared: ClearedCast = { persons: [], scenes: [] };
+        let cleared: LineupSnapshot = { persons: [], scenes: [] };
 
         set((state) => {
           cleared = { persons: state.persons, scenes: state.scenes };
@@ -470,14 +528,7 @@ export const useAppStore = create<AppStore>()(
 
       undoClearCast: (cleared) => {
         set((state) => {
-          // Clearing drops removed performers for good, so bring those back.
-          const persons = [
-            ...state.persons,
-            ...cleared.persons.filter(
-              ({ id, isDeleted }) =>
-                isDeleted && !personExists(state.persons, id),
-            ),
-          ];
+          const persons = withPurgedPersons(state.persons, cleared);
           const scenes = state.scenes.map((scene) => {
             const before = cleared.scenes.find(({ id }) => id === scene.id);
             if (!before) return scene;
@@ -663,6 +714,31 @@ export const useAppStore = create<AppStore>()(
               isAllPlay,
               playerIds: isAllPlay ? [] : scene.playerIds,
             })),
+          });
+        });
+      },
+
+      undoAllPlay: (sceneId, before) => {
+        const previous = before.scenes.find((scene) => scene.id === sceneId);
+        if (!previous) return;
+
+        set((state) => {
+          const persons = withPurgedPersons(state.persons, before);
+          const scenes = updateScene(state.scenes, sceneId, (scene) =>
+            scene.playerIds.length > 0
+              ? scene
+              : {
+                  ...scene,
+                  isAllPlay: false,
+                  playerIds: previous.playerIds.filter((id) =>
+                    personExists(persons, id),
+                  ),
+                },
+          );
+
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(persons, scenes),
           });
         });
       },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -15,10 +16,8 @@ import { useDesktopDndEnabled } from '@/components/dnd/desktop-dnd-context';
 import { HostCastControl } from '@/components/running-order/HostCastControl';
 import { PlayerTargetSelect } from '@/components/running-order/PlayerTargetSelect';
 import { PlayersCastControl } from '@/components/running-order/PlayersCastControl';
-import { RemoveSceneDialog } from '@/components/running-order/RemoveSceneDialog';
 import { RenameSceneDialog } from '@/components/running-order/RenameSceneDialog';
 import { SceneReorderButtons } from '@/components/running-order/SceneReorderButtons';
-import { SetAllPlayDialog } from '@/components/running-order/SetAllPlayDialog';
 import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +30,8 @@ import {
 import { sceneDragId } from '@/lib/dnd-ids';
 import { castRoleLabelClasses } from '@/lib/cast-role-styles';
 import { SCENE_REORDER_HELP_ID } from '@/lib/a11y-ids';
+import { restorePageFocus } from '@/lib/page-focus';
+import { showUndoToast } from '@/lib/undo-toast';
 import { cn } from '@/lib/utils';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
 import { useTranslation } from '@/i18n';
@@ -50,26 +51,38 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
   const renameScene = useAppStore((state) => state.renameScene);
   const duplicateScene = useAppStore((state) => state.duplicateScene);
   const removeScene = useAppStore((state) => state.removeScene);
+  const undoRemoveScene = useAppStore((state) => state.undoRemoveScene);
   const setAllPlay = useAppStore((state) => state.setAllPlay);
+  const undoAllPlay = useAppStore((state) => state.undoAllPlay);
   const canDuplicateScene = canAddScene(sceneCount);
 
   const [renameOpen, setRenameOpen] = useState(false);
-  const [removeOpen, setRemoveOpen] = useState(false);
-  const [allPlayConfirmOpen, setAllPlayConfirmOpen] = useState(false);
   const desktopDndEnabled = useDesktopDndEnabled();
 
-  const enableAllPlay = () => {
+  const handleSelectAllPlay = () => {
+    const before = useAppStore.getState();
     setAllPlay(scene.id, true);
-    announceA11y('a11y.enabledAllPlay', { scene: scene.name });
-  };
 
-  const handleAllPlaySelect = () => {
-    if (scene.playerIds.length > 0) {
-      setAllPlayConfirmOpen(true);
+    if (scene.playerIds.length === 0) {
+      announceA11y('a11y.enabledAllPlay', { scene: scene.name });
       return;
     }
 
-    enableAllPlay();
+    showUndoToast(t('a11y.enabledAllPlay', { scene: scene.name }), () =>
+      undoAllPlay(scene.id, before),
+    );
+  };
+
+  const handleRemoveScene = () => {
+    const before = useAppStore.getState();
+    removeScene(scene.id);
+    showUndoToast(t('a11y.removedScene', { name: scene.name }), () => {
+      if (!undoRemoveScene(scene.id, before)) {
+        toast.error(t('lineup.restoreSceneFull', { name: scene.name }));
+      }
+    });
+    // The menu's button is gone with the scene, so focus would be lost.
+    setTimeout(restorePageFocus);
   };
 
   const handleDuplicateScene = () => {
@@ -146,7 +159,7 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
           <div className="flex shrink-0 items-center gap-1">
             <PlayerTargetSelect
               scene={scene}
-              onSelectAllPlay={handleAllPlaySelect}
+              onSelectAllPlay={handleSelectAllPlay}
             />
             <DropdownMenu>
               <IconButtonTooltip
@@ -187,7 +200,7 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
                 <DropdownMenuItem
                   variant="destructive"
                   title={t('lineup.removeSceneItemTitle', { name: scene.name })}
-                  onSelect={() => setRemoveOpen(true)}
+                  onSelect={handleRemoveScene}
                 >
                   <Trash2 aria-hidden className="size-4" />
                   {t('common.delete')}
@@ -235,24 +248,6 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
         onOpenChange={setRenameOpen}
         currentName={scene.name}
         onConfirm={(name) => renameScene(scene.id, name)}
-      />
-
-      <RemoveSceneDialog
-        open={removeOpen}
-        onOpenChange={setRemoveOpen}
-        sceneName={scene.name}
-        onConfirm={() => {
-          removeScene(scene.id);
-          announceA11y('a11y.removedScene', { name: scene.name });
-        }}
-      />
-
-      <SetAllPlayDialog
-        open={allPlayConfirmOpen}
-        onOpenChange={setAllPlayConfirmOpen}
-        sceneName={scene.name}
-        playerCount={scene.playerIds.length}
-        onConfirm={enableAllPlay}
       />
     </>
   );

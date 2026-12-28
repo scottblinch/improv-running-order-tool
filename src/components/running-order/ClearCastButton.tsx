@@ -3,7 +3,7 @@ import { Eraser } from 'lucide-react';
 import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n';
-import { showCastUndoToast } from '@/lib/cast-undo-toast';
+import { showUndoToast } from '@/lib/undo-toast';
 import { useAppStore } from '@/store/useAppStore';
 
 export function ClearCastButton() {
@@ -18,7 +18,7 @@ export function ClearCastButton() {
     if (!canClear) return;
 
     const cleared = clearCast();
-    showCastUndoToast(t('lineup.clearedCast'), () => undoClearCast(cleared));
+    showUndoToast(t('lineup.clearedCast'), () => undoClearCast(cleared));
   };
 
   // aria-disabled keeps keyboard focus here after clearing.

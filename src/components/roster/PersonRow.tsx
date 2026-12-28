@@ -14,7 +14,6 @@ import {
 
 import { useDesktopDndEnabled } from '@/components/dnd/desktop-dnd-context';
 import { DeletePersonDialog } from '@/components/roster/DeletePersonDialog';
-import { MarkAbsentDialog } from '@/components/roster/MarkAbsentDialog';
 import { RenamePersonDialog } from '@/components/roster/RenamePersonDialog';
 import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { showUndoToast } from '@/lib/undo-toast';
 import { cn } from '@/lib/utils';
 import { ROSTER_CASTING_HELP_ID } from '@/lib/a11y-ids';
 import { rosterPersonDragId } from '@/lib/dnd-ids';
@@ -35,6 +35,7 @@ import {
 } from '@/lib/i18n-labels';
 import {
   countPersonSceneRoles,
+  getPersonById,
   personHasSceneAssignments,
 } from '@/store/selectors';
 import { useAppStore } from '@/store/useAppStore';
@@ -78,7 +79,6 @@ export function PersonRow({ person }: PersonRowProps) {
 
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [absentOpen, setAbsentOpen] = useState(false);
 
   const handleAbsent = () => {
     if (person.isAbsent) {
@@ -87,12 +87,22 @@ export function PersonRow({ person }: PersonRowProps) {
       return;
     }
 
-    setAbsentOpen(true);
-  };
+    const hasNamedSlot = scenes.some(
+      (scene) =>
+        scene.hostId === person.id || scene.playerIds.includes(person.id),
+    );
 
-  const handleMarkAbsent = () => {
     togglePersonAbsence(person.id);
-    announceA11y('a11y.markedAbsent', { name: person.name });
+    showUndoToast(
+      t('a11y.markedAbsent', { name: person.name }),
+      () => {
+        const { persons: current } = useAppStore.getState();
+        if (getPersonById(current, person.id)?.isAbsent) {
+          togglePersonAbsence(person.id);
+        }
+      },
+      hasNamedSlot ? t('roster.absentKeepsSlots') : undefined,
+    );
   };
 
   const handleDeletePerson = (mode: DeletePersonMode) => {
@@ -249,13 +259,6 @@ export function PersonRow({ person }: PersonRowProps) {
         onOpenChange={setRenameOpen}
         currentName={person.name}
         onConfirm={(name) => renamePerson(person.id, name)}
-      />
-
-      <MarkAbsentDialog
-        open={absentOpen}
-        onOpenChange={setAbsentOpen}
-        personName={person.name}
-        onConfirm={handleMarkAbsent}
       />
 
       <DeletePersonDialog

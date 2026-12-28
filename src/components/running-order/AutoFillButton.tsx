@@ -4,7 +4,7 @@ import { IconButtonTooltip } from '@/components/shared/IconButtonTooltip';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n';
 import { canAutoFillCast } from '@/lib/auto-fill-cast';
-import { showCastUndoToast } from '@/lib/cast-undo-toast';
+import { showUndoToast } from '@/lib/undo-toast';
 import { useAppStore } from '@/store/useAppStore';
 
 export function AutoFillButton() {
@@ -36,7 +36,7 @@ export function AutoFillButton() {
     if (players === 0) messageKey = 'lineup.autoFilledHosts';
     else if (hosts === 0) messageKey = 'lineup.autoFilledPlayers';
 
-    showCastUndoToast(
+    showUndoToast(
       t(messageKey, { hosts, players }),
       () => undoAutoFillCast(assignments),
       skipped > 0 ? t('lineup.autoFillSkipped', { count: skipped }) : undefined,
