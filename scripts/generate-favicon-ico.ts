@@ -14,7 +14,7 @@ const sizes = [16, 32, 48];
 const svg = readFileSync(svgPath, 'utf8');
 
 /** Build a multi-size ICO from PNG buffers (Vista+ PNG-in-ICO format). */
-function encodePngIco(pngBuffers) {
+function encodePngIco(pngBuffers: Buffer[]): Buffer {
   const count = pngBuffers.length;
   const headerSize = 6;
   const entrySize = 16;
@@ -49,7 +49,7 @@ function encodePngIco(pngBuffers) {
   return Buffer.concat([header, entries, ...pngBuffers]);
 }
 
-function pngDimensions(png) {
+function pngDimensions(png: Buffer): { width: number; height: number } {
   return {
     width: png.readUInt32BE(16),
     height: png.readUInt32BE(20),
