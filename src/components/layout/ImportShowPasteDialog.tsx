@@ -1,5 +1,5 @@
 import { ClipboardPaste } from 'lucide-react';
-import { type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useId, useRef, useState } from 'react';
 
 import {
   AlertDialog,
@@ -49,14 +49,6 @@ function ImportShowPasteDialogForm({
   const errorId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      textareaRef.current?.focus();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

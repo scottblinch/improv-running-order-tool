@@ -103,10 +103,6 @@
     "switchShow": "Switch show",
     "switchShowNamed": "Switch show, {label}"
   },
-  "calendar": {
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month"
-  },
   "share": {
     "menu": "Share show",
     "copyLink": "Copy share link",
@@ -272,6 +268,7 @@
     "detailsDescription": "Set the show name, date, time, and venue for the header and printout. Leave the name blank to use \"Untitled Show\".",
     "showName": "Show name",
     "showDate": "Show date",
+    "showDateRequired": "Enter a valid date.",
     "showTime": "Show time",
     "showVenue": "Venue",
     "showVenuePlaceholder": "Optional",

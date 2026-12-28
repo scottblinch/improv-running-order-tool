@@ -1,5 +1,5 @@
 import { Check, Pencil } from 'lucide-react';
-import { type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useId, useRef, useState } from 'react';
 
 import {
   AlertDialog,
@@ -59,15 +59,6 @@ function RenameDialogForm({
   const [error, setError] = useState<string | null>(null);
   const validationMessage =
     validationMessageProp ?? t('common.fieldRequired', { label: inputLabel });
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

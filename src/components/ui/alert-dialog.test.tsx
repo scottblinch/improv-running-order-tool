@@ -9,7 +9,7 @@ import { DeleteShowDialog } from '@/components/layout/DeleteShowDialog';
 import { ImportShowPasteDialog } from '@/components/layout/ImportShowPasteDialog';
 import { PrivacyDialog } from '@/components/layout/PrivacyDialog';
 import { ShowDetailsDialog } from '@/components/layout/ShowDetailsDialog';
-import { formatPrintDate } from '@/lib/show-date';
+import type { ShowDetails } from '@/types/app';
 
 const noop = () => undefined;
 
@@ -20,7 +20,10 @@ const details = {
   showTime: '19:30',
 };
 
-function renderShowDetails(onOpenChange: (open: boolean) => void = noop) {
+function renderShowDetails(
+  onOpenChange: (open: boolean) => void = noop,
+  onConfirm: (next: ShowDetails) => void = noop,
+) {
   render(
     <ShowDetailsDialog
       open
@@ -28,7 +31,7 @@ function renderShowDetails(onOpenChange: (open: boolean) => void = noop) {
       details={details}
       showLabel="Friday Show"
       isLastShow={false}
-      onConfirm={noop}
+      onConfirm={onConfirm}
       onDelete={noop}
     />,
   );
@@ -80,14 +83,33 @@ describe('dialogs', () => {
     expect(screen.getByRole('alertdialog')).toBeTruthy();
   });
 
-  it('includes the selected date in the date button name', () => {
+  it('keeps show details open with an error when the date is cleared', () => {
+    const onConfirm = vi.fn();
+    renderShowDetails(noop, onConfirm);
+    const date = screen.getByLabelText<HTMLInputElement>('Show date');
+    expect(date.value).toBe(details.showDate);
+
+    fireEvent.change(date, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').id).toBe(
+      date.getAttribute('aria-describedby'),
+    );
+    expect(document.activeElement).toBe(date);
+
+    fireEvent.change(date, { target: { value: '2025-07-02' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onConfirm).toHaveBeenCalledWith({
+      ...details,
+      showDate: '2025-07-02',
+    });
+  });
+
+  it('focuses and selects the first field when opened', () => {
     renderShowDetails();
-    const date = formatPrintDate(details.showDate);
-    const button = screen.getByText(date).closest('button')!;
-    expect(
-      screen.getByRole('button', {
-        name: (name) => name.includes(date) && name !== date,
-      }),
-    ).toBe(button);
+    const name = screen.getByDisplayValue<HTMLInputElement>(details.showName);
+    expect(document.activeElement).toBe(name);
+    expect(name.selectionEnd).toBe(details.showName.length);
   });
 });

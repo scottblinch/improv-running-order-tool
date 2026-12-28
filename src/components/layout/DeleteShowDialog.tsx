@@ -17,7 +17,7 @@ type DeleteShowDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   label: string;
-  description?: string;
+  description?: string | undefined;
   onConfirm: () => void;
 };
 

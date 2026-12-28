@@ -27,10 +27,7 @@ describe('copyPendingText', () => {
 
   it('starts writing before the text is ready, as Safari requires', async () => {
     const write = stubClipboard();
-    let resolve = (_text: string) => {};
-    const promise = new Promise<string>((done) => {
-      resolve = done;
-    });
+    const { promise, resolve } = Promise.withResolvers<string>();
 
     const outcome = copyPendingText(promise);
     expect(write).toHaveBeenCalledOnce();

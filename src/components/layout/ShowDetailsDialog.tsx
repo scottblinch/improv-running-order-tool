@@ -7,7 +7,7 @@ import {
   Tag,
   Trash2,
 } from 'lucide-react';
-import { type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useId, useRef, useState } from 'react';
 
 import { DeleteShowDialog } from '@/components/layout/DeleteShowDialog';
 import {
@@ -20,24 +20,16 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { FieldLabel } from '@/components/shared/FieldLabel';
 import { TitleWithIcon } from '@/components/shared/TitleWithIcon';
 import { Input } from '@/components/ui/input';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { useA11yAnnounce } from '@/hooks/useA11yAnnounce';
 import { useTranslation } from '@/i18n';
 import { INPUT_LIMITS } from '@/lib/input-security';
 import {
   formatShowDateTime,
   formatShowDisplayName,
-  formatPrintDate,
-  isoDateToDate,
-  toIsoDateString,
+  isIsoDateString,
 } from '@/lib/show-date';
 import type { ShowDetails } from '@/types/app';
 
@@ -69,27 +61,24 @@ function ShowDetailsForm({
   const nameId = useId();
   const venueId = useId();
   const timeId = useId();
-  const dateLabelId = useId();
-  const dateButtonId = useId();
-  const nameRef = useRef<HTMLInputElement>(null);
+  const dateId = useId();
+  const dateErrorId = useId();
+  const dateRef = useRef<HTMLInputElement>(null);
   const [showName, setShowName] = useState(details.showName);
   const [showVenue, setShowVenue] = useState(details.showVenue);
   const [showTime, setShowTime] = useState(details.showTime);
   const [showDate, setShowDate] = useState(details.showDate);
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
-  const selectedDate = isoDateToDate(showDate);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      nameRef.current?.focus();
-      nameRef.current?.select();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // The native field can be cleared, or left on an impossible date.
+    if (!isIsoDateString(showDate)) {
+      setDateError(t('show.showDateRequired'));
+      dateRef.current?.focus();
+      return;
+    }
 
     onConfirm({
       showName,
@@ -125,7 +114,6 @@ function ShowDetailsForm({
               {t('show.showName')}
             </FieldLabel>
             <Input
-              ref={nameRef}
               id={nameId}
               name="showName"
               value={showName}
@@ -152,48 +140,33 @@ function ShowDetailsForm({
           </div>
 
           <div className="grid gap-2">
-            <FieldLabel icon={CalendarIcon} as="span" id={dateLabelId}>
+            <FieldLabel icon={CalendarIcon} htmlFor={dateId}>
               {t('show.showDate')}
             </FieldLabel>
-            <Popover
-              open={datePickerOpen}
-              onOpenChange={setDatePickerOpen}
-              modal={false}
-            >
-              <PopoverTrigger asChild>
-                <Button
-                  id={dateButtonId}
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start border-control font-normal dark:border-control"
-                  aria-labelledby={`${dateLabelId} ${dateButtonId}`}
-                >
-                  <CalendarIcon aria-hidden className="size-4" />
-                  {formatPrintDate(showDate)}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className="z-[100] w-auto p-0"
-                align="start"
-                onOpenAutoFocus={(event) => event.preventDefault()}
+            <Input
+              ref={dateRef}
+              id={dateId}
+              name="showDate"
+              type="date"
+              value={showDate}
+              max="9999-12-31"
+              aria-required
+              aria-invalid={dateError ? true : undefined}
+              aria-describedby={dateError ? dateErrorId : undefined}
+              onChange={(event) => {
+                setShowDate(event.target.value);
+                setDateError(null);
+              }}
+            />
+            {dateError ? (
+              <p
+                id={dateErrorId}
+                role="alert"
+                className="text-sm text-destructive"
               >
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  defaultMonth={selectedDate}
-                  labels={{
-                    labelPrevious: () => t('calendar.previousMonth'),
-                    labelNext: () => t('calendar.nextMonth'),
-                  }}
-                  onSelect={(date) => {
-                    if (!date) return;
-
-                    setShowDate(toIsoDateString(date));
-                    setDatePickerOpen(false);
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
+                {dateError}
+              </p>
+            ) : null}
           </div>
 
           <div className="grid gap-2">

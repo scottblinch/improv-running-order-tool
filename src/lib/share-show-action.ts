@@ -118,24 +118,3 @@ export async function nativeShareShowUrl({
     return 'failed';
   }
 }
-
-export async function shareShowUrl({
-  url,
-  title,
-  text,
-}: ShareShowUrlOptions): Promise<ShareShowOutcome> {
-  const shareData = { url, title, text };
-
-  if (
-    shouldUseNativeShare() &&
-    (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))
-  ) {
-    const outcome = await nativeShareShowUrl({ url, title, text });
-    if (outcome === 'shared') return 'shared';
-    if (outcome === 'cancelled') return 'cancelled';
-  }
-
-  return copyShareUrl(url).then((outcome) =>
-    outcome === 'copied' ? 'copied' : 'failed',
-  );
-}

@@ -7,13 +7,6 @@ import { restorePageFocus } from '@/lib/page-focus';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
-function isWithinPopoverTarget(target: EventTarget | null) {
-  return (
-    target instanceof Element &&
-    target.closest('[data-slot="popover-content"]') !== null
-  );
-}
-
 function handleCloseAutoFocus(event: Event) {
   // One dialog can lead straight into another; leave focus in the new one.
   const anotherDialogIsOpen = document.querySelector(
@@ -98,15 +91,8 @@ function AlertDialogContent({
           className,
         )}
         onCloseAutoFocus={handleCloseAutoFocus}
-        onPointerDownOutside={(event) => {
-          if (!dismissOnOutsideClick || isWithinPopoverTarget(event.target)) {
-            event.preventDefault();
-          }
-        }}
         onInteractOutside={(event) => {
-          if (!dismissOnOutsideClick || isWithinPopoverTarget(event.target)) {
-            event.preventDefault();
-          }
+          if (!dismissOnOutsideClick) event.preventDefault();
         }}
         {...props}
       >

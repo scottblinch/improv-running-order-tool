@@ -22,7 +22,7 @@ type CastSlotProps = {
   name: string;
   castRole: CastSlotRole;
   isWarning: boolean;
-  warningLabel?: 'Absent' | 'Removed';
+  warningLabel?: 'Absent' | 'Removed' | undefined;
   inline?: boolean;
   onRemove?: () => void;
 };
