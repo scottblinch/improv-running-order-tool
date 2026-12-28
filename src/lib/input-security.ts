@@ -71,6 +71,15 @@ export function sanitizeShowTime(value: string): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+export function sanitizePlayerTarget(value: unknown): number | null {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= INPUT_LIMITS.maxPlayersPerScene
+    ? value
+    : null;
+}
+
 export function isValidEntityId(id: string): boolean {
   return id.length > 0 && id.length <= 64 && /^[\w-]+$/.test(id);
 }
@@ -140,6 +149,7 @@ export function sanitizePersistedState(state: PersistedState): PersistedState {
       hostId,
       isAllPlay,
       playerIds: isAllPlay ? [] : normalizePlayerIds(raw.playerIds, personIds),
+      playerTarget: sanitizePlayerTarget(raw.playerTarget),
     });
   }
 

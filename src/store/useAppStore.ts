@@ -27,11 +27,13 @@ import {
   isValidEntityId,
   sanitizePersistedState,
   sanitizePersonName,
+  sanitizePlayerTarget,
   sanitizeSceneName,
   sanitizeShowName,
   sanitizeShowTime,
   sanitizeShowVenue,
 } from '@/lib/input-security';
+import { pickCast, type CastAssignment } from '@/lib/auto-fill-cast';
 import type { CastSlotRole } from '@/lib/cast-role-styles';
 import { getBrowserStorage } from '@/lib/browser-storage';
 import { cloneScene } from '@/lib/scene-workspace';
@@ -100,6 +102,9 @@ function purgeUnassignedSoftDeletedPersons(
   );
 }
 
+/** The persons and scenes from just before a clear, for undo. */
+export type ClearedCast = Pick<PersistedState, 'persons' | 'scenes'>;
+
 export type CastPosition = { sceneId: SceneId; castRole: CastSlotRole };
 
 export interface AppActions {
@@ -115,6 +120,14 @@ export interface AppActions {
   moveScene: (sceneId: SceneId, direction: 'up' | 'down') => void;
   assignHost: (sceneId: SceneId, personId: PersonId) => void;
   removeHost: (sceneId: SceneId) => void;
+  /** Fills open host and player spots; returns what was assigned, for undo. */
+  autoFillCast: () => CastAssignment[];
+  /** Removes auto-filled cast, skipping any changed since. */
+  undoAutoFillCast: (assignments: CastAssignment[]) => void;
+  /** Removes every host and player, keeping all play and player targets. */
+  clearCast: () => ClearedCast;
+  /** Puts cleared cast back into slots still empty. */
+  undoClearCast: (cleared: ClearedCast) => void;
   addPlayer: (sceneId: SceneId, personId: PersonId) => void;
   replacePlayer: (
     sceneId: SceneId,
@@ -129,6 +142,8 @@ export interface AppActions {
     to: CastPosition,
   ) => boolean;
   setAllPlay: (sceneId: SceneId, isAllPlay: boolean) => void;
+  /** Also turns all play off. */
+  setPlayerTarget: (sceneId: SceneId, playerTarget: number | null) => void;
   setShowDetails: (details: ShowDetails) => void;
   createShow: () => void;
   duplicateShow: (id: ShowId) => void;
@@ -245,6 +260,7 @@ export const useAppStore = create<AppStore>()(
                 hostId: null,
                 playerIds: [],
                 isAllPlay: false,
+                playerTarget: null,
               },
             ],
           });
@@ -378,6 +394,113 @@ export const useAppStore = create<AppStore>()(
           return patchActiveShow(state, {
             scenes,
             persons: purgeUnassignedSoftDeletedPersons(state.persons, scenes),
+          });
+        });
+      },
+
+      autoFillCast: () => {
+        let assignments: CastAssignment[] = [];
+
+        set((state) => {
+          assignments = pickCast(state.persons, state.scenes);
+          if (assignments.length === 0) return state;
+
+          const scenes = assignments.reduce(
+            (current, { sceneId, castRole, personId }) =>
+              updateScene(current, sceneId, (scene) =>
+                castRole === 'host'
+                  ? { ...scene, hostId: personId }
+                  : { ...scene, playerIds: [...scene.playerIds, personId] },
+              ),
+            state.scenes,
+          );
+
+          return patchActiveShow(state, { scenes });
+        });
+
+        return assignments;
+      },
+
+      undoAutoFillCast: (assignments) => {
+        set((state) => {
+          const scenes = assignments.reduce(
+            (current, { sceneId, castRole, personId }) =>
+              updateScene(current, sceneId, (scene) =>
+                castRole === 'host'
+                  ? {
+                      ...scene,
+                      hostId: scene.hostId === personId ? null : scene.hostId,
+                    }
+                  : {
+                      ...scene,
+                      playerIds: scene.playerIds.filter(
+                        (id) => id !== personId,
+                      ),
+                    },
+              ),
+            state.scenes,
+          );
+
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(state.persons, scenes),
+          });
+        });
+      },
+
+      clearCast: () => {
+        let cleared: ClearedCast = { persons: [], scenes: [] };
+
+        set((state) => {
+          cleared = { persons: state.persons, scenes: state.scenes };
+          const scenes = state.scenes.map((scene) => ({
+            ...scene,
+            hostId: null,
+            playerIds: [],
+          }));
+
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(state.persons, scenes),
+          });
+        });
+
+        return cleared;
+      },
+
+      undoClearCast: (cleared) => {
+        set((state) => {
+          // Clearing drops removed performers for good, so bring those back.
+          const persons = [
+            ...state.persons,
+            ...cleared.persons.filter(
+              ({ id, isDeleted }) =>
+                isDeleted && !personExists(state.persons, id),
+            ),
+          ];
+          const scenes = state.scenes.map((scene) => {
+            const before = cleared.scenes.find(({ id }) => id === scene.id);
+            if (!before) return scene;
+
+            const canRestoreHost =
+              !scene.hostId &&
+              before.hostId !== null &&
+              personExists(persons, before.hostId);
+            const canRestorePlayers =
+              !scene.isAllPlay && scene.playerIds.length === 0;
+
+            return {
+              ...scene,
+              hostId: canRestoreHost ? before.hostId : scene.hostId,
+              playerIds: canRestorePlayers
+                ? before.playerIds.filter((id) => personExists(persons, id))
+                : scene.playerIds,
+            };
+          });
+
+          return patchActiveShow(state, {
+            scenes,
+            persons: purgeUnassignedSoftDeletedPersons(persons, scenes),
           });
         });
       },
@@ -539,6 +662,22 @@ export const useAppStore = create<AppStore>()(
               ...scene,
               isAllPlay,
               playerIds: isAllPlay ? [] : scene.playerIds,
+            })),
+          });
+        });
+      },
+
+      setPlayerTarget: (sceneId, playerTarget) => {
+        if (!isValidEntityId(sceneId)) return;
+
+        set((state) => {
+          if (!sceneExists(state.scenes, sceneId)) return state;
+
+          return patchActiveShow(state, {
+            scenes: updateScene(state.scenes, sceneId, (scene) => ({
+              ...scene,
+              isAllPlay: false,
+              playerTarget: sanitizePlayerTarget(playerTarget),
             })),
           });
         });

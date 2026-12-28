@@ -156,7 +156,12 @@ describe('moveCastMember', () => {
     second?: Partial<Scene>;
     samDeleted?: boolean;
   }) {
-    const base = { hostId: null, playerIds: [], isAllPlay: false };
+    const base = {
+      hostId: null,
+      playerIds: [],
+      isAllPlay: false,
+      playerTarget: null,
+    };
     resetStore([
       {
         ...seedShow(),

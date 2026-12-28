@@ -29,6 +29,7 @@ const sampleShow: PersistedState = {
       hostId: '11111111-1111-4111-8111-111111111111',
       playerIds: [],
       isAllPlay: false,
+      playerTarget: 4,
     },
   ],
 };
@@ -70,6 +71,41 @@ describe('decodeShowShareParam', () => {
     expect(decoded?.showTime).toBe('19:30');
     expect(decoded?.persons[0]?.name).toBe('Alex');
     expect(decoded?.scenes[0]?.name).toBe('Opening');
+    expect(decoded?.scenes[0]?.playerTarget).toBe(4);
+    expect(decoded?.scenes[0]?.isAllPlay).toBe(false);
+  });
+
+  it('reads scenes from links made before player targets, and drops bad ones', () => {
+    const param = base64UrlEncode(
+      deflateSync(
+        new TextEncoder().encode(
+          JSON.stringify({
+            v: 2,
+            n: 'Friday Night',
+            d: '2025-06-01',
+            p: [['Alex']],
+            s: [
+              ['Old', 0, []],
+              ['Old all play', 0, [], 1],
+              ['Too many', 0, [], 0, 999],
+              ['All play with target', 0, [], 1, 4],
+            ],
+          }),
+        ),
+      ),
+    );
+
+    expect(
+      decodeShowShareParam(param)?.scenes.map(({ isAllPlay, playerTarget }) => [
+        isAllPlay,
+        playerTarget,
+      ]),
+    ).toEqual([
+      [false, null],
+      [true, null],
+      [false, null],
+      [true, 4],
+    ]);
   });
 
   it('rejects invalid base64 payloads', () => {

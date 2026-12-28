@@ -27,6 +27,7 @@ const sampleShow: PersistedState = {
       hostId: '11111111-1111-4111-8111-111111111111',
       playerIds: [],
       isAllPlay: false,
+      playerTarget: 4,
     },
   ],
 };
@@ -42,6 +43,7 @@ describe('show-json', () => {
     expect(parsed.show.showName).toBe('Game Night');
     expect(parsed.show.persons[0]?.name).toBe('Alex');
     expect(parsed.show.scenes[0]?.name).toBe('Opening');
+    expect(parsed.show.scenes[0]?.playerTarget).toBe(4);
   });
 
   it('rejects invalid JSON', () => {

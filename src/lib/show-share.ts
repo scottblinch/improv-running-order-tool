@@ -1,6 +1,9 @@
 import { deflateSync, inflateSync } from 'fflate';
 
-import { sanitizePersistedState } from '@/lib/input-security';
+import {
+  sanitizePersistedState,
+  sanitizePlayerTarget,
+} from '@/lib/input-security';
 import type { Person, PersistedState, PersonId, Scene } from '@/types/app';
 
 export const SHOW_SHARE_PARAM = 'show';
@@ -16,7 +19,8 @@ export const MAX_INFLATED_BYTES = 256 * 1024;
 type CompactPerson = [string] | [string, number];
 type CompactScene =
   | [string, number | null, number[]]
-  | [string, number | null, number[], number];
+  | [string, number | null, number[], number]
+  | [string, number | null, number[], number, number];
 
 type CompactSharedShowPayload = {
   v: 2;
@@ -126,6 +130,18 @@ function toCompactPayload(state: PersistedState): CompactSharedShowPayload {
             .map((id) => personIndex.get(id))
             .filter((index): index is number => index !== undefined);
 
+      // Trailing fields are omitted when unset, keeping existing links and
+      // share keys unchanged.
+      if (scene.playerTarget !== null) {
+        return [
+          scene.name,
+          hostIdx,
+          playerIndices,
+          scene.isAllPlay ? 1 : 0,
+          scene.playerTarget,
+        ];
+      }
+
       if (scene.isAllPlay) {
         return [scene.name, hostIdx, playerIndices, 1];
       }
@@ -197,6 +213,7 @@ function decodeCompactScene(entry: unknown, persons: Person[]): Scene | null {
     hostId,
     playerIds,
     isAllPlay,
+    playerTarget: sanitizePlayerTarget(entry[4]),
   };
 }
 

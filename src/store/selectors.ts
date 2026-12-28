@@ -127,6 +127,13 @@ export function personPlaysInScene(
   return person !== undefined && !person.isDeleted && !person.isAbsent;
 }
 
+/** Named players who can perform, leaving out absent and removed ones. */
+export function countPresentPlayers(persons: Person[], scene: Scene): number {
+  return scene.playerIds.filter(
+    (id) => !resolveSlotDisplay(persons, id).isWarning,
+  ).length;
+}
+
 export function personHasSceneAssignments(
   scenes: Scene[],
   personId: PersonId,

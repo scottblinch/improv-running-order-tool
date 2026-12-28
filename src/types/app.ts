@@ -15,6 +15,8 @@ export interface Scene {
   hostId: PersonId | null;
   playerIds: PersonId[];
   isAllPlay: boolean;
+  /** Players wanted: a goal, not a limit. Null means unlimited. */
+  playerTarget: number | null;
 }
 
 export type DeletePersonMode = 'clearScenes' | 'keepAssignments';

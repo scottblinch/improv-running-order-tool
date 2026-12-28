@@ -18,6 +18,8 @@ type PersonAssignSelectProps = {
   onAssign: (personId: PersonId) => void;
   describedBy?: string;
   inline?: boolean;
+  /** Hides the “no performers” message when nobody else is needed. */
+  isFilled?: boolean;
 };
 
 export function PersonAssignSelect({
@@ -27,6 +29,7 @@ export function PersonAssignSelect({
   onAssign,
   describedBy,
   inline = false,
+  isFilled = false,
 }: PersonAssignSelectProps) {
   const { t } = useTranslation();
   const triggerId = useId();
@@ -36,6 +39,8 @@ export function PersonAssignSelect({
   );
 
   if (available.length === 0) {
+    if (isFilled) return null;
+
     return (
       <p className="text-sm text-muted-foreground">
         {t('lineup.noPerformersAvailable')}

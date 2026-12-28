@@ -34,6 +34,7 @@ export interface Scene {
   hostId: PersonId | null;
   playerIds: PersonId[]; // stored in add order, deduped; shown A–Z
   isAllPlay: boolean; // true → playerIds empty
+  playerTarget: number | null; // players wanted, 1–16; null = unlimited
 }
 
 export type DeletePersonMode = 'clearScenes' | 'keepAssignments';
@@ -61,7 +62,7 @@ export interface WorkspacePersistedState {
 
 - IDs: `crypto.randomUUID()`. Max 32 shows; input limits in `lib/input-security.ts`.
 - Roster UI: `!isDeleted`; present A–Z then absent A–Z. Casting: `!isDeleted && !isAbsent`, A–Z.
-- Persist key `improv-running-order`, version `2` (`migrate-persisted-state.ts`). Invalid/empty → empty workspace.
+- Persist key `improv-running-order`, version `3` (`migrate-persisted-state.ts`). Invalid/empty → empty workspace.
 
 ## 4. UI
 
@@ -76,6 +77,12 @@ export interface WorkspacePersistedState {
 ## 5. Rules
 
 **Casting:** multi-scene OK; host+player same scene OK; no duplicate `playerIds`; players stored in add order, shown and printed A–Z; all play clears players (confirm if replacing names).
+
+**Number of players:** header dropdown on each scene: unlimited (default), all play, or 1–16. The number is a goal, not a limit; choosing one (or unlimited) turns all play off. Shown as “2/4”, not counting absent or removed players, with a red border while under or over the number. Kept during all play, and restored if all play is removed from the players slot. Included in share links, JSON and duplicates; not printed.
+
+**Auto-fill:** one button fills scenes without a host, then tops up players to each scene’s number, from present performers. Existing cast never changes; unlimited and all play scenes get no players. Hosts: prefers people not playing in the scene, then fewest scenes hosted, not hosting an adjacent scene, fewest scenes played. Players: prefers people not hosting the scene, then fewest appearances (hosting included), then fewest adjacent scenes and repeat pairings combined. Ties are random. No confirm; toast offers undo, which skips cast changed since.
+
+**Clear all:** removes every host and player, including hand-picked, absent and removed people; keeps scenes, all play and numbers. No confirm; toast offers undo, which restores slots still empty.
 
 **Moving cast (desktop):** drag a cast chip to another scene or role; it moves, not copies. Dropping on a host replaces them; dropping on all play switches to named players. No change if already a player there or the scene is full. Pointer only.
 

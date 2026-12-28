@@ -85,8 +85,16 @@ describe('dragging cast between scenes', () => {
           hostId: null,
           playerIds: [alex],
           isAllPlay: false,
+          playerTarget: null,
         },
-        { id: two, name: 'Two', hostId: null, playerIds: [], isAllPlay: false },
+        {
+          id: two,
+          name: 'Two',
+          hostId: null,
+          playerIds: [],
+          isAllPlay: false,
+          playerTarget: null,
+        },
       ],
     };
     useAppStore.setState({ ...show, activeShowId: show.id, shows: [show] });

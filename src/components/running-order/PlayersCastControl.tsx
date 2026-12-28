@@ -13,6 +13,7 @@ import { announceCastPersonInScene } from '@/lib/cast-a11y';
 import { castDropSurfaceClasses } from '@/lib/cast-role-styles';
 import { cn } from '@/lib/utils';
 import {
+  countPresentPlayers,
   resolveSlotDisplay,
   selectCastablePersons,
   selectPersonsForSlot,
@@ -37,6 +38,10 @@ export function PlayersCastControl({ scene }: PlayersCastControlProps) {
 
   const castablePersons = selectCastablePersons(persons);
   const sortedPlayerIds = selectScenePlayerIds(persons, scene.playerIds);
+
+  const isFilled =
+    scene.playerTarget !== null &&
+    countPresentPlayers(persons, scene) >= scene.playerTarget;
 
   const handleAddPlayer = (personId: PersonId) => {
     addPlayer(scene.id, personId);
@@ -102,6 +107,7 @@ export function PlayersCastControl({ scene }: PlayersCastControlProps) {
         label={t('lineup.addPlayer')}
         persons={castablePersons}
         excludedPersonIds={scene.playerIds}
+        isFilled={isFilled}
         describedBy={ROSTER_CASTING_HELP_ID}
         onAssign={handleAddPlayer}
       />
@@ -158,6 +164,7 @@ export function PlayersCastControl({ scene }: PlayersCastControlProps) {
               label={t('lineup.addPlayer')}
               persons={castablePersons}
               excludedPersonIds={scene.playerIds}
+              isFilled={isFilled}
               describedBy={ROSTER_CASTING_HELP_ID}
               onAssign={handleAddPlayer}
             />

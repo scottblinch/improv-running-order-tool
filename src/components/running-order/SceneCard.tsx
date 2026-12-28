@@ -13,6 +13,7 @@ import {
 
 import { useDesktopDndEnabled } from '@/components/dnd/desktop-dnd-context';
 import { HostCastControl } from '@/components/running-order/HostCastControl';
+import { PlayerTargetSelect } from '@/components/running-order/PlayerTargetSelect';
 import { PlayersCastControl } from '@/components/running-order/PlayersCastControl';
 import { RemoveSceneDialog } from '@/components/running-order/RemoveSceneDialog';
 import { RenameSceneDialog } from '@/components/running-order/RenameSceneDialog';
@@ -142,61 +143,58 @@ export function SceneCard({ scene, index, sceneCount }: SceneCardProps) {
             </div>
           </div>
 
-          <DropdownMenu>
-            <IconButtonTooltip
-              label={t('lineup.actionsForScene', { name: scene.name })}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="shrink-0"
-                  aria-label={t('lineup.actionsForScene', {
+          <div className="flex shrink-0 items-center gap-1">
+            <PlayerTargetSelect
+              scene={scene}
+              onSelectAllPlay={handleAllPlaySelect}
+            />
+            <DropdownMenu>
+              <IconButtonTooltip
+                label={t('lineup.actionsForScene', { name: scene.name })}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="shrink-0"
+                    aria-label={t('lineup.actionsForScene', {
+                      name: scene.name,
+                    })}
+                  >
+                    <MoreHorizontal aria-hidden className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </IconButtonTooltip>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  title={t('lineup.renameSceneItemTitle', { name: scene.name })}
+                  onSelect={() => setRenameOpen(true)}
+                >
+                  <Pencil aria-hidden className="size-4" />
+                  {t('common.rename')}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={!canDuplicateScene}
+                  title={t('lineup.duplicateSceneItemTitle', {
                     name: scene.name,
                   })}
+                  onSelect={handleDuplicateScene}
                 >
-                  <MoreHorizontal aria-hidden className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-            </IconButtonTooltip>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                title={t('lineup.renameSceneItemTitle', { name: scene.name })}
-                onSelect={() => setRenameOpen(true)}
-              >
-                <Pencil aria-hidden className="size-4" />
-                {t('common.rename')}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={!canDuplicateScene}
-                title={t('lineup.duplicateSceneItemTitle', {
-                  name: scene.name,
-                })}
-                onSelect={handleDuplicateScene}
-              >
-                <Copy aria-hidden className="size-4" />
-                {t('common.duplicate')}
-              </DropdownMenuItem>
-              {!scene.isAllPlay ? (
-                <DropdownMenuItem
-                  title={t('lineup.allPlayItemTitle', { name: scene.name })}
-                  onSelect={handleAllPlaySelect}
-                >
-                  <Users aria-hidden className="size-4" />
-                  {t('common.allPlay')}
+                  <Copy aria-hidden className="size-4" />
+                  {t('common.duplicate')}
                 </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                title={t('lineup.removeSceneItemTitle', { name: scene.name })}
-                onSelect={() => setRemoveOpen(true)}
-              >
-                <Trash2 aria-hidden className="size-4" />
-                {t('common.delete')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  title={t('lineup.removeSceneItemTitle', { name: scene.name })}
+                  onSelect={() => setRemoveOpen(true)}
+                >
+                  <Trash2 aria-hidden className="size-4" />
+                  {t('common.delete')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-2">

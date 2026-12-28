@@ -7,7 +7,7 @@ Client-side improv **show** builder — roster, lineup, cast assignments, print/
 ## Features
 
 - **Shows** — create, switch, duplicate, delete (up to 32); empty workspace on first visit / after last delete
-- **Roster & lineup** — absent/soft-delete; host, players, or all play; DnD on desktop (including moving cast between scenes), selects on mobile; collapsible panels on mobile
+- **Roster & lineup** — absent/soft-delete; host, players, or all play; auto-fill or clear hosts and players; optional number of players per scene; DnD on desktop (including moving cast between scenes), selects on mobile; collapsible panels on mobile
 - **Show details** — name, date, optional time/venue; print + share
 - **Share** — `?show=` URL import/export; single-show JSON export/import (file or clipboard); generic link previews in chat apps
 - **Print** — running order with letter-size preview and adjustable font size

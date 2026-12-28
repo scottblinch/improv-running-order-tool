@@ -11,6 +11,7 @@ const sourceScene: Scene = {
   hostId: 'person-1',
   playerIds: ['person-2', 'person-3'],
   isAllPlay: false,
+  playerTarget: 4,
 };
 
 describe('formatDuplicateSceneName', () => {
@@ -30,6 +31,7 @@ describe('cloneScene', () => {
     expect(cloned.hostId).toBe('person-1');
     expect(cloned.playerIds).toEqual(['person-2', 'person-3']);
     expect(cloned.isAllPlay).toBe(false);
+    expect(cloned.playerTarget).toBe(4);
     expect(cloned.playerIds).not.toBe(sourceScene.playerIds);
   });
 });

@@ -40,6 +40,7 @@ function makeShow(
         hostId: `${id}-person`,
         playerIds: [],
         isAllPlay: false,
+        playerTarget: null,
       },
     ],
     updatedAt: overrides.updatedAt ?? '2025-06-01T12:00:00.000Z',

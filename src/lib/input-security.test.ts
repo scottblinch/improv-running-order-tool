@@ -48,6 +48,7 @@ describe('sanitizePersistedState', () => {
         hostId: null,
         playerIds: [],
         isAllPlay: false,
+        playerTarget: null,
       })),
     };
 
@@ -84,6 +85,7 @@ describe('sanitizePersistedState', () => {
           hostId: 'missing-host',
           playerIds: ['valid-person', 'missing-player'],
           isAllPlay: false,
+          playerTarget: null,
         },
       ],
     };

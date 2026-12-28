@@ -1,5 +1,6 @@
 import {
   sanitizePersistedState,
+  sanitizePlayerTarget,
   sanitizeShowName,
   sanitizeShowTime,
   sanitizeShowVenue,
@@ -57,6 +58,7 @@ function normalizeScene(raw: unknown): Scene | null {
     hostId: typeof raw.hostId === 'string' ? raw.hostId : null,
     isAllPlay,
     playerIds: isAllPlay ? [] : [...new Set(playerIds)],
+    playerTarget: sanitizePlayerTarget(raw.playerTarget),
   };
 }
 

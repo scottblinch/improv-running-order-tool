@@ -2,6 +2,7 @@ import { Clapperboard } from 'lucide-react';
 
 import { AppFooter } from '@/components/layout/AppFooter';
 import { MobileCollapsiblePanel } from '@/components/layout/MobileCollapsiblePanel';
+import { CastActions } from '@/components/running-order/CastActions';
 import { PrintFontSizeControls } from '@/components/running-order/PrintFontSizeControls';
 import {
   RunningOrderPrintPortal,
@@ -63,7 +64,10 @@ export function RunningOrderPanel() {
                 description={t('lineup.emptyDescription')}
               />
             ) : (
-              <SceneList scenes={scenes} />
+              <>
+                <CastActions />
+                <SceneList scenes={scenes} />
+              </>
             )}
             <div className="mt-auto hidden shrink-0 pt-4 md:block">
               <AppFooter />

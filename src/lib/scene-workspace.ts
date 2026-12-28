@@ -23,5 +23,6 @@ export function cloneScene(source: Scene): Scene {
     hostId: source.hostId,
     playerIds: [...source.playerIds],
     isAllPlay: source.isAllPlay,
+    playerTarget: source.playerTarget,
   };
 }

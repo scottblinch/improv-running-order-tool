@@ -35,6 +35,7 @@ function makeShow(overrides: Partial<ShowRecord> = {}): ShowRecord {
         hostId: 'person-1',
         playerIds: ['person-2'],
         isAllPlay: false,
+        playerTarget: null,
       },
     ],
     ...overrides,
